@@ -9,7 +9,8 @@ const {
 
 const isKubmin = theme === "kubmin";
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const socialImageURL = new URL(image, Astro.site);
+// Most link previews don't render SVG
+const socialImageURL = new URL(image.endsWith(".svg") ? "/images/og-main.png" : image, Astro.site);
 
 const orgJsonLd = {
   "@context": "https://schema.org",
