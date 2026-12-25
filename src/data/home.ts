@@ -67,7 +67,7 @@ export const products = {
       name: kubminHero.productName,
       logo: kubminHero.logo,
       description: "Compare Kubernetes releases to see which image version increased estimated costs, energy use per request or carbon emissions.",
-      ctaText: "Explore Kubmin",
+      ctaText: "Explore kubmin",
       ctaLink: "/product/kubmin",
       archived: false
     },

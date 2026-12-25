@@ -3,12 +3,12 @@ import Container from "../shared/Container.astro";
 import { coreValues } from "@/data/home";
 ---
 
-<section id="mission" class="bg-[#102f28] text-[#f7f5eb] py-20">
+<section id="mission" class="bg-[#102f28] text-[#f7f5eb] py-28 lg:py-36">
   <Container>
     <div class="grid lg:grid-cols-2 gap-12">
       <div>
         <h2 class="font-mono text-sm mb-6">Our mission</h2>
-        <p class="max-w-md text-4xl md:text-5xl leading-tight">Make efficiency part of <em class="font-serif text-[#a9ebbd]">every release.</em></p>
+        <p class="max-w-xl text-5xl lg:text-6xl xl:text-7xl leading-[1.05] tracking-tight">Make efficiency part of <em class="font-serif text-[#a9ebbd]">every release.</em></p>
       </div>
       <div class="divide-y divide-current/20">
         {coreValues.values.map(value => (
