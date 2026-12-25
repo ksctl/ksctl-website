@@ -40,7 +40,7 @@ export const coreValues = {
     {
       icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>`,
       title: "Sustainability First",
-      description: "Every decision we make prioritizes environmental impact. From region selection to resource optimization, sustainability is baked into our core."
+      description: "We weigh energy use and carbon alongside speed and cost in everything we build."
     },
     {
       icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>`,
