@@ -15,7 +15,11 @@ import { releaseSimulator as sim } from "@/data/kubmin";
     </div>
 
     <div class="demo" id="km-loop">
-      <div class="stage" role="img" aria-label={sim.sceneLabel}><ResultsScene /></div>
+      <div class="stage">
+        <div role="img" aria-label={sim.sceneLabel}><ResultsScene /></div>
+        <p class="legend"><span class="is-tracked">{sim.legend.tracked}</span><span>{sim.legend.untracked}</span></p>
+        <p class="privacy">{sim.privacy}</p>
+      </div>
       <ol>
         {sim.results.map((r, i) => (
           <li class:list={{ "is-on": i === 0 }} data-on={i + 1}>
@@ -109,6 +113,10 @@ import { releaseSimulator as sim } from "@/data/kubmin";
   button:focus-visible, a:focus-visible { outline: 2px solid var(--apricot); outline-offset: 4px; }
 
   .demo { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4.4fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; margin: 2rem 0 2.5rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.75rem; margin-top: 1.25rem; color: #e5dfeb; }
+  .legend span::before { content: ""; display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.55rem; border: 1.5px solid #8f83b5; border-radius: 2px; background: #40375f; vertical-align: -0.05em; }
+  .legend .is-tracked::before { border-color: var(--mint); background: var(--mint); }
+  .privacy { max-width: 34rem; margin-top: 0.9rem; font-size: 1.1rem; line-height: 1.5; font-weight: 600; }
   /* room for the tallest answer, so the page below does not move */
   ol { min-height: 31rem; }
   ol li { border-top: 1px solid #ffffff33; }

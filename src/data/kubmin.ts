@@ -52,10 +52,12 @@ export const hero = {
 export const releaseSimulator = {
   heading: "Your pipeline stops at deploy.",
   headingAccent: "Kubmin starts there.",
-  lead: "A release runs in your cluster. Kubmin turns it into five answers your team can act on.",
+  lead: "You pick the workloads. Kubmin turns each release into five answers your team can act on.",
   nodes: ["Your cluster", "Kubmin", "Next release"],
+  legend: { tracked: "Workloads you pick", untracked: "Not tracked" },
+  privacy: "Kubmin receives only metrics about the workloads you pick. Data from the rest never leaves your cluster.",
   sceneLabel:
-    "Isometric drawing. Your cluster feeds Kubmin, which returns five results: cost, energy, carbon, a version comparison and ranked fixes. The fixes lead to your next release.",
+    "Isometric drawing. Three of the nine workloads in your cluster are highlighted as the ones you picked. They feed Kubmin, which returns five results: cost, energy, carbon, a version comparison and ranked fixes. The fixes lead to your next release.",
   // § Redis values match productDemo.bench; the placement value matches coreFeatures 02c
   results: [
     {

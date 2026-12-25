@@ -8,7 +8,7 @@ const kubmin = { x: 0, y: 0, z: 0, w: 260, d: 150, h: 44, r: 8 };
 const next = { x: 320, y: 15, z: 0, w: 150, d: 120, h: 28, r: 5 };
 const cube = { x: 369, y: 49, z: 28, w: 52, d: 52, h: 52 };
 const pods = [30, 40, 26, 36, 46, 32, 24, 34, 28].map((h, i) => ({
-  x: -220 + (i % 3) * 47, y: 23 + Math.floor(i / 3) * 33, z: 28, w: 36, d: 26, h,
+  x: -220 + (i % 3) * 47, y: 23 + Math.floor(i / 3) * 33, z: 28, w: 36, d: 26, h, tracked: [4, 6, 8].includes(i),
 }));
 
 // one silhouette per result; within a module the back block comes first
@@ -95,7 +95,7 @@ const title = (b: any, dx: number, dz: number) => k.onPlane("left", [b.x + dx, b
     {faces(k.slab(cluster)).map((f) => <path class={f.role} d={f.d} />)}
     <path class="etch" d={ports(cluster.x + cluster.w, 34, 3, 36, 14, 8)} />
     <text class="title" transform={title(cluster, 12, 9)}>{sim.nodes[0]}</text>
-    {pods.map((p) => <g class="pod">{faces(k.slab(p)).map((f) => <path class={f.role} d={f.d} />)}</g>)}
+    {pods.map((p) => <g class:list={["pod", { "is-tracked": p.tracked }]}>{faces(k.slab(p)).map((f) => <path class={f.role} d={f.d} />)}</g>)}
   </g>
 
   <g class="kubmin">
@@ -166,14 +166,14 @@ const title = (b: any, dx: number, dz: number) => k.onPlane("left", [b.x + dx, b
 
   /* a result takes its colour only while it is the one being shown */
   .module { --top: #3a817d; --left: #28605d; --right: #1d4748; }
-  .module.is-on > g, .pod, .next.is-on .cube {
+  .module.is-on > g, .pod.is-tracked, .next.is-on .cube {
     --top: color-mix(in oklab, var(--surface), var(--accent) 78%);
     --left: color-mix(in oklab, var(--surface), var(--accent) 52%);
     --right: color-mix(in oklab, var(--surface), var(--accent) 32%);
     --edge: var(--accent);
     --etch: var(--accent);
   }
-  .pod { --accent: #a99bd0; }
+  .pod { --accent: var(--mint); }
   .next { --accent: var(--mint); }
   .lift { transform: translateY(var(--sink)); transition: transform 0.6s cubic-bezier(.2,.8,.2,1) calc(var(--n) * 90ms); }
   .is-on .lift { transform: none; }
