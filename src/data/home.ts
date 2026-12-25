@@ -20,19 +20,6 @@ export const hero = {
   secondaryCta: { text: "Our mission", href: "#mission" },
 };
 
-export const missionVision = {
-  heading: "Our Mission & Vision",
-  subheading: "Strive towards Fast, Efficient and Sustainable Computing",
-  mission: {
-    title: "Our Mission",
-    description: "To democratize sustainable deployment by providing tools that reduce both costs and carbon footprint, making eco-friendly infrastructure accessible to every organization irrespective of their size or technical expertise."
-  },
-  vision: {
-    title: "Our Vision",
-    description: "A world where every system is deployed with sustainability and efficiency as default, not an afterthought. A world where developers focus on building great applications while infrastructure automatically optimizes for cost and environmental impact."
-  }
-};
-
 export const coreValues = {
   heading: "Our Core Values",
   subheading: "The principles that guide everything we build and every decision we make",

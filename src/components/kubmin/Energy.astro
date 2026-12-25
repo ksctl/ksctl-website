@@ -10,13 +10,13 @@ const legendSwatch: Record<string, string> = {
 };
 ---
 
-<section class="relative py-28 md:py-36 overflow-hidden" style="background: var(--color-kubmin-base);">
+<section id="energy" class="relative py-28 md:py-36 overflow-hidden" style="background: var(--color-kubmin-base);">
   <div class="km-blob km-blob-foam" style="width: 30rem; height: 30rem; top: -6rem; right: -6rem; opacity: .4"></div>
   <div class="km-blob km-blob-iris" style="width: 26rem; height: 26rem; bottom: -8rem; left: -6rem; opacity: .35"></div>
 
   <Container class="relative z-10">
     <div class="grid lg:grid-cols-12 gap-12 lg:gap-20 items-start">
-      <div class="lg:col-span-7">
+      <div class="lg:col-span-7 min-w-0">
         <span class="km-eyebrow">why energy · ch. 03</span>
         <h2 class="mt-6 text-5xl md:text-7xl leading-[0.98] font-medium" style="color: var(--color-kubmin-text)">
           {whyEnergy.displayHeading.line1.text}
@@ -131,14 +131,14 @@ const legendSwatch: Record<string, string> = {
         </div>
 
         <div class="mt-10">
-          <a href="/manifesto/vrapl" target="_blank" rel="noopener noreferrer" class="km-btn km-btn-primary">
+          <a href="/manifesto/vrapl" target="_blank" rel="noopener noreferrer" class="km-btn km-btn-primary" style="height: auto; min-height: 3rem; padding-block: 0.5rem; white-space: normal;">
             Read the Open VM Energy Manifesto
             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
           </a>
         </div>
       </div>
 
-      <aside class="lg:col-span-5 lg:sticky lg:top-28">
+      <aside class="min-w-0 lg:col-span-5 lg:sticky lg:top-28">
         <div class="km-paper rounded-3xl p-8 md:p-10">
           <div class="km-mono text-xs tracking-[0.22em] uppercase mb-8" style="color: var(--color-kubmin-subtle-text)">
             {whyEnergy.metricsIntro}

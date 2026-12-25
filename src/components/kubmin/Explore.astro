@@ -26,28 +26,18 @@ const [lead, ...rest] = explore.screenshots;
     </div>
 
     <figure class="max-w-6xl mx-auto">
-      <ModernMockup
-        imageSrc={lead.src}
-        imageAlt={lead.alt}
-        browserUrl={lead.browserUrl}
-        glowColor="energy"
-      />
-      <figcaption class="mt-5 km-mono text-xs" style="color: var(--color-kubmin-subtle-text)">
-        fig. 01 · {lead.caption}
+      <ModernMockup imageSrc={lead.src} imageAlt={lead.alt} width={lead.width} height={lead.height} browserUrl={lead.browserUrl} />
+      <figcaption class="mt-5 text-base" style="color: var(--color-kubmin-subtle-text)">
+        {lead.caption}
       </figcaption>
     </figure>
 
     <div class="mt-12 grid md:grid-cols-2 gap-8 lg:gap-10 max-w-6xl mx-auto">
-      {rest.map((s, i) => (
+      {rest.map((s) => (
         <figure class="min-w-0">
-          <ModernMockup
-            imageSrc={s.src}
-            imageAlt={s.alt}
-            browserUrl={s.browserUrl}
-            glowColor="primary"
-          />
-          <figcaption class="mt-5 km-mono text-xs" style="color: var(--color-kubmin-subtle-text)">
-            fig. 0{i + 2} · {s.caption}
+          <ModernMockup imageSrc={s.src} imageAlt={s.alt} width={s.width} height={s.height} browserUrl={s.browserUrl} />
+          <figcaption class="mt-5 text-base" style="color: var(--color-kubmin-subtle-text)">
+            {s.caption}
           </figcaption>
         </figure>
       ))}

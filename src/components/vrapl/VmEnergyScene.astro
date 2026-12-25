@@ -1,0 +1,198 @@
+---
+// § drawn with the isometric-technical-drawing kernel: every point is projected from world units
+import { createIso, fit } from "@/lib/isometric.js";
+import { proposal } from "@/data/vrapl";
+
+const { scene } = proposal;
+
+const host = { x: 0, y: 0, z: 0, w: 610, d: 330, h: 30, r: 9 };
+const Z = host.h;
+// everything VRAPL defines stands on this box; sources, hypervisor and VMs stay outside it
+const vrapl = { x: 12, y: 68, z: Z, w: 374, d: 184, h: 26, r: 7 };
+const P = Z + vrapl.h;
+const sources = scene.sources.map((name, i) => ({ name, x: 16 + i * 72, y: 266, z: Z, w: 62, d: 46, h: 20, r: 4 }));
+// as tall as the box, so its cable runs across the top into the splitter
+const hypervisor = { x: 198, y: 6, z: Z, w: 104, d: 44, h: vrapl.h, r: 4 };
+const cpu = { x: 24, y: 105, z: P, w: 110, d: 110, h: 18, r: 4 };
+const splitter = { x: 184, y: 80, z: P, w: 74, d: 160, h: 30, r: 6 };
+const service = { x: 308, y: 110, z: P, w: 66, d: 100, h: 56, r: 6 };
+const vms = scene.vms.map((vm, i) => ({ ...vm, x: 440, y: 15 + i * 110, z: Z, w: 150, d: 70, h: 24, r: 5 }));
+
+// one unit of height is one percent of the machine's energy, so the three shares add up to the CPU column
+const total = { x: 52, y: 133, z: P + cpu.h, w: 54, d: 54, h: 100, r: 4 };
+const tones = ["var(--iris)", "var(--apricot)", "var(--mint)"];
+const shares = vms.map((vm, i) => ({ x: 203, y: 94 + i * 48, z: P + splitter.h, w: 36, d: 36, h: vm.share, r: 3 }));
+const readings = vms.map((vm) => ({ x: vm.x + 14, y: vm.y + 15, z: Z + vm.h, w: 40, d: 40, h: vm.share, r: 3 }));
+
+const frame = fit([host, total, service, { ...readings[0], h: 90 }], { width: 1000, pad: 18 });
+const k = createIso(frame);
+const faces = (f: any) => ["left", "right", "edges", "top"].map((role) => ({ role, d: f[role] }));
+const topAt = (b: any) => k.onPlane("top", [b.x + b.w / 2, b.y + b.d / 2, b.z + b.h]);
+const rise = (box: any, id: string) => {
+  const shape = k.rising(box);
+  const [tx, ty] = k.iso(box.x + box.w / 2, box.y + box.d / 2, box.z + box.h);
+  return { id: `vrapl-${id}`, shape, faces: faces(shape), drop: shape.drop.toFixed(2), top: topAt(box), tx, ty: ty - box.w * 0.5 * frame.scale - 12 };
+};
+
+const totalColumn = rise(total, "total");
+const shareColumns = shares.map((s, i) => rise(s, `share-${i}`));
+const readingColumns = readings.map((r, i) => rise(r, `reading-${i}`));
+
+// chip legs along the two visible edges
+const legs = Array.from({ length: 9 }, (_, i) => 12 + i * 10.8)
+  .map((n) => k.seg(k.iso(cpu.x + n, cpu.y + cpu.d, P + 4), k.iso(cpu.x + n, cpu.y + cpu.d, P + 13)) + k.seg(k.iso(cpu.x + cpu.w, cpu.y + n, P + 4), k.iso(cpu.x + cpu.w, cpu.y + n, P + 13)))
+  .join("");
+const slots = [0, 1, 2, 3].map((i) => k.face([[service.x + 12, service.y + 100, P + 12 + i * 10], [service.x + 54, service.y + 100, P + 12 + i * 10], [service.x + 54, service.y + 100, P + 17 + i * 10], [service.x + 12, service.y + 100, P + 17 + i * 10]])).join("");
+
+// cables on the server floor, then the ones on top of the VRAPL box
+const floorLanes = [
+  { on: "1 2 3 4", d: k.quad(42, 252, 10, 14, Z) },
+  { on: "4", d: k.quad(386, 155, 54, 10, Z) },
+  { on: "4", d: k.quad(402, 45, 10, 230, Z) },
+  { on: "4", d: k.quad(412, 45, 28, 10, Z) },
+  { on: "4", d: k.quad(412, 265, 28, 10, Z) },
+];
+const boxLanes = [
+  { on: "1 2 3 4", d: k.quad(42, 215, 10, 37, P) },
+  { on: "2 3 4", d: k.quad(246, 50, 9, 30, P) },
+  { on: "2 3 4", d: k.quad(134, 155, 50, 10, P) },
+  { on: "3 4", d: k.quad(258, 155, 50, 10, P) },
+  { on: "4", d: k.quad(374, 155, 12, 10, P) },
+];
+---
+
+<svg class="scene" viewBox={`0 0 ${frame.width} ${frame.height}`} aria-hidden="true">
+  <defs>
+    {[totalColumn, ...shareColumns, ...readingColumns].map((c) => <clipPath id={c.id}><path d={c.shape.silhouette} /></clipPath>)}
+  </defs>
+
+  {faces(k.slab(host)).map((f) => <path class={f.role} d={f.d} />)}
+  <text class="title" transform={k.onPlane("left", [20, host.d, 9])}>{scene.host}</text>
+  {floorLanes.map((l) => <path class="lane is-on" data-on={l.on} d={l.d} />)}
+
+  <g class="input is-on" data-on="2 3 4">
+    {faces(k.slab(hypervisor)).map((f) => <path class={f.role} d={f.d} />)}
+    <g transform={topAt(hypervisor)}><text class="chip" y="6">{scene.hypervisor}</text></g>
+  </g>
+
+  <g class="vrapl">
+    {faces(k.slab(vrapl)).map((f) => <path class={f.role} d={f.d} />)}
+    <text class="title is-big" transform={k.onPlane("left", [vrapl.x + 236, vrapl.y + vrapl.d, Z + 6])}>{scene.box}</text>
+  </g>
+  {boxLanes.map((l) => <path class="lane is-on" data-on={l.on} d={l.d} />)}
+  {sources.map((s, i) => (
+    <g class:list={["source", { "is-picked": i === 0 }]}>
+      {faces(k.slab(s)).map((f) => <path class={f.role} d={f.d} />)}
+      <g transform={topAt(s)}><text class="chip" y="6">{s.name}</text></g>
+    </g>
+  ))}
+
+  <g>
+    {faces(k.slab(cpu)).map((f) => <path class={f.role} d={f.d} />)}
+    <path class="etch" d={legs} />
+    <g class="column is-on" data-on="1 2 3 4" style={`--accent: #fffaf3; --drop: ${totalColumn.drop}px`}>
+      <g clip-path={`url(#${totalColumn.id})`}><g class="lift">{totalColumn.faces.map((f) => <path class={f.role} d={f.d} />)}</g></g>
+      <path class="edges" d={totalColumn.shape.base} />
+      <text class="value" x={totalColumn.tx} y={totalColumn.ty}>{scene.total}</text>
+    </g>
+    <g transform={k.onPlane("top", [cpu.x + 95, cpu.y + 95, P + cpu.h])}><text class="letter" y="8">1</text></g>
+  </g>
+
+  <g>
+    {faces(k.slab(splitter)).map((f) => <path class={f.role} d={f.d} />)}
+    <g transform={k.onPlane("left", [splitter.x + 37, splitter.y + splitter.d, P + 15])}><text class="letter" y="8">2</text></g>
+    {shareColumns.map((c, i) => (
+      <g class="column is-on" data-on="2 3 4" style={`--accent: ${tones[i]}; --drop: ${c.drop}px; --i: ${i}`}>
+        <g clip-path={`url(#${c.id})`}>
+          <g class="lift">
+            {c.faces.map((f) => <path class={f.role} d={f.d} />)}
+            <g transform={c.top}><text class="percent" y="5">{vms[i].share}%</text></g>
+          </g>
+        </g>
+        <path class="edges" d={c.shape.base} />
+      </g>
+    ))}
+  </g>
+
+  <g class="service is-on" data-on="3 4">
+    {faces(k.slab(service)).map((f) => <path class={f.role} d={f.d} />)}
+    <path class="slots" d={slots} />
+    <g transform={topAt(service)}><text class="letter" y="9">3</text></g>
+  </g>
+
+  {vms.map((vm, i) => {
+    const c = readingColumns[i];
+    const tool = { x: vm.x + 84, y: vm.y + 14, z: Z + vm.h, w: 48, d: 42, h: 20, r: 4 };
+    return (
+      <g>
+        {faces(k.slab(vm)).map((f) => <path class={f.role} d={f.d} />)}
+        <text class="title" transform={k.onPlane("left", [vm.x + 12, vm.y + vm.d, Z + 6])}>{vm.name}</text>
+        <g class="column is-on" data-on="4" style={`--accent: ${tones[i]}; --drop: ${c.drop}px; --i: ${i}`}>
+          <g clip-path={`url(#${c.id})`}><g class="lift">{c.faces.map((f) => <path class={f.role} d={f.d} />)}</g></g>
+          <path class="edges" d={c.shape.base} />
+          <text class="value" x={c.tx} y={c.ty}>{vm.energy}</text>
+        </g>
+        {faces(k.slab(tool)).map((f) => <path class={f.role} d={f.d} />)}
+        <g transform={topAt(tool)}><text class="letter" y="8">4</text></g>
+      </g>
+    );
+  })}
+</svg>
+
+<style>
+  .scene {
+    --mint: #8ad8c2;
+    --apricot: #ffb382;
+    --iris: #c1a5f0;
+    --surface: #2a2342;
+    --top: #40375f;
+    --left: #2f284b;
+    --right: #241e3a;
+    --edge: #8f83b5;
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  path { stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; transition: fill 0.4s ease, stroke 0.4s ease; }
+  .top { fill: var(--top); stroke: var(--edge); }
+  .left { fill: var(--left); }
+  .right { fill: var(--right); }
+  .edges, .etch { fill: none; stroke: var(--edge); }
+  .title { fill: #fffaf3; font: 600 19px var(--font-kubmin-body); }
+  .letter { fill: #fffaf3; font: 700 24px var(--font-kubmin-body); text-anchor: middle; }
+  .title.is-big { font-size: 24px; font-weight: 700; }
+  .chip { fill: #fffaf3; font: 600 17px var(--font-kubmin-body); text-anchor: middle; }
+  .vrapl { --top: #28605d; --left: #235654; --right: #193f40; --edge: #7fc4b7; }
+  .input.is-on { --edge: #fffaf3; }
+  .source:not(.is-picked) .top { stroke-dasharray: 4 4; }
+  .source.is-picked { --top: #fffaf3; --left: #cfc7dc; --right: #aaa0bd; --edge: #1f1a2e; }
+  .is-picked .chip { fill: #1f1a2e; }
+  .percent { fill: #1f1a2e; font: 700 15px var(--font-kubmin-body); text-anchor: middle; }
+
+  .column.is-on {
+    --top: var(--accent);
+    --left: color-mix(in oklab, var(--accent), var(--surface) 38%);
+    --right: color-mix(in oklab, var(--accent), var(--surface) 60%);
+    --edge: #1f1a2e;
+  }
+  .lift { transform: translateY(var(--drop)); transition: transform 0.8s cubic-bezier(.2,.8,.2,1) calc(var(--i, 0) * 0.12s); }
+  .is-on .lift { transform: none; }
+  .value { fill: var(--accent); font: 500 28px var(--font-kubmin-display); text-anchor: middle; paint-order: stroke; stroke: #1f1a2e; stroke-width: 9px; stroke-linejoin: round; opacity: 0; transition: opacity 0.35s ease 0.5s; }
+  .is-on .value { opacity: 1; }
+
+  .lane { fill: #322a4d; stroke: #5d5380; }
+  .lane.is-on { fill: #a79bc9; stroke: #a79bc9; }
+  .slots { fill: #241e3a; stroke: var(--edge); }
+  .service.is-on { --edge: var(--mint); }
+  .service.is-on .slots { fill: var(--mint); }
+
+  @media (max-width: 40rem) {
+    .letter { font-size: 34px; }
+    .title { font-size: 23px; }
+    .value { font-size: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene * { transition: none !important; }
+  }
+</style>

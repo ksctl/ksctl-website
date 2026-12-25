@@ -1,0 +1,217 @@
+---
+import { productDemo } from "@/data/kubmin";
+
+const { bench } = productDemo;
+const { versions, metrics } = bench;
+const initial = versions.findIndex((v) => v.tag === bench.initial);
+
+const rows = metrics.map((metric) => {
+  const max = Math.max(...metric.values);
+  const min = Math.min(...metric.values);
+  const bestTag = versions[metric.values.indexOf(min)].tag;
+  const states = metric.values.map((value, i) => {
+    const pct = Math.round((value / min - 1) * 100);
+    const level = value === min ? "best" : value === max ? "worst" : "mid";
+    const note =
+      level === "best"
+        ? "lowest of the three"
+        : `${level === "worst" ? "highest, " : ""}+${pct}% vs ${bestTag}`;
+    return { text: metric.display[i], width: value / max, level, note };
+  });
+  return { ...metric, states };
+});
+---
+
+<div class="bench" id="km-bench" data-verdicts={JSON.stringify(versions)}>
+  <div class="bench-side">
+    <fieldset class="bench-picker">
+      <legend>{bench.pickLabel}</legend>
+      <div class="bench-tags">
+        {versions.map((v, i) => (
+          <label>
+            <input type="radio" name="km-bench-version" value={i} checked={i === initial} />
+            <span>{v.tag}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <div class="bench-verdict" aria-live="polite">
+      <h3 data-b="verdict">{versions[initial].verdict}</h3>
+      <p data-b="detail">{versions[initial].detail}</p>
+    </div>
+  </div>
+
+  <div class="bench-main">
+    <dl>
+      {rows.map((row) => (
+        <div class="bench-row" data-level={row.states[initial].level} data-states={JSON.stringify(row.states)}>
+          <dt>
+            <span class="bench-name">{row.name}</span>
+            <span class="bench-hint">{row.hint}</span>
+          </dt>
+          <dd>
+            <div class="bench-reading">
+              <span class="bench-value"><span data-b="value">{row.states[initial].text}</span> <small>{row.unit}</small></span>
+              <span class="bench-note" data-b="note">{row.states[initial].note}</span>
+            </div>
+            <div class="bench-track" aria-hidden="true">
+              <span class="bench-fill" style={`--w: ${row.states[initial].width}`}></span>
+              {row.states.map((s) => <span class="bench-tick" style={`left: ${s.width * 100}%`}></span>)}
+            </div>
+            <div class="bench-all">
+              {row.states.map((s, i) => (
+                <span class:list={[{ "is-on": i === initial }]}>{versions[i].tag} <b>{s.text}</b></span>
+              ))}
+            </div>
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <p class="bench-foot">
+      {bench.footnote} <a href={bench.source.href}>{bench.source.text}</a>
+    </p>
+  </div>
+</div>
+
+<script>
+  const bench = document.getElementById("km-bench");
+  if (bench) {
+    const verdicts = JSON.parse(bench.dataset.verdicts!);
+    const rows = [...bench.querySelectorAll<HTMLElement>(".bench-row")].map((el) => ({
+      el,
+      states: JSON.parse(el.dataset.states!),
+    }));
+    const set = (root: HTMLElement, key: string, text: string) => {
+      root.querySelector(`[data-b="${key}"]`)!.textContent = text;
+    };
+
+    const show = (i: number) => {
+      set(bench, "verdict", verdicts[i].verdict);
+      set(bench, "detail", verdicts[i].detail);
+      for (const { el, states } of rows) {
+        el.dataset.level = states[i].level;
+        set(el, "value", states[i].text);
+        set(el, "note", states[i].note);
+        el.querySelector<HTMLElement>(".bench-fill")!.style.setProperty("--w", states[i].width);
+        el.querySelectorAll(".bench-all span").forEach((s, n) => s.classList.toggle("is-on", n === i));
+      }
+    };
+
+    bench.addEventListener("change", (e) => show(Number((e.target as HTMLInputElement).value)));
+
+    // browsers can restore a previous choice on reload
+    const checked = bench.querySelector<HTMLInputElement>("input:checked");
+    if (checked) show(Number(checked.value));
+  }
+</script>
+
+<style>
+  .bench {
+    --cream: #faf4ed;
+    --soft: #d9c8e6;
+    --best: #b6d2d8;
+    --mid: #f0d28a;
+    --worst: #f0b9c4;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    border-radius: 1.75rem;
+    overflow: hidden;
+    color: var(--cream);
+    background: var(--color-kubmin-primary-900);
+    box-shadow: 0 50px 90px -50px rgb(56 48 74 / 0.75);
+  }
+  .bench-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3rem;
+    padding: 3rem;
+    background: var(--color-kubmin-primary-950);
+  }
+  .bench-main { padding: 2rem 3rem 2.25rem; }
+
+  legend, .bench-hint, .bench-note, .bench-all, .bench-value, .bench-foot { font-family: var(--font-kubmin-mono); }
+  legend { margin-bottom: 1.25rem; font-size: 0.75rem; color: var(--soft); }
+
+  .bench-tags { display: grid; }
+  label { position: relative; cursor: pointer; }
+  input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  label span {
+    display: block;
+    padding: 0.1rem 0 0.1rem 1.25rem;
+    border-left: 3px solid transparent;
+    font-family: var(--font-kubmin-display);
+    font-size: clamp(2.75rem, 6.6vw, 6rem);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: 0;
+    color: #a890c1;
+    transition: color .3s ease, border-color .3s ease, padding .4s cubic-bezier(.2,.8,.2,1);
+  }
+  label:hover span { color: var(--soft); }
+  input:checked + span { color: var(--cream); border-color: var(--color-kubmin-cost); padding-left: 1.75rem; }
+  input:focus-visible + span { outline: 2px solid var(--mid); outline-offset: 4px; border-radius: 4px; }
+
+  .bench-verdict { min-height: 13rem; }
+  .bench-verdict h3 { font-size: 1.75rem; line-height: 1.15; font-weight: 500; }
+  .bench-verdict p { margin-top: 1rem; line-height: 1.6; color: var(--soft); }
+
+  .bench-row {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.15rem 0;
+    border-bottom: 1px solid rgb(250 244 237 / 0.13);
+  }
+  .bench-row[data-level="best"] { --level: var(--best); }
+  .bench-row[data-level="mid"] { --level: var(--mid); }
+  .bench-row[data-level="worst"] { --level: var(--worst); }
+  .bench-name { display: block; font-weight: 600; }
+  .bench-hint { display: block; margin-top: 0.3rem; font-size: 0.75rem; line-height: 1.45; color: var(--soft); }
+  .bench-reading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.1rem 1rem; }
+  .bench-value { font-size: 1.35rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .bench-value small { font-size: 0.75rem; color: var(--soft); }
+  .bench-note { font-size: 0.75rem; color: var(--level); transition: color .3s ease; }
+
+  .bench-track { position: relative; height: 0.6rem; margin: 0.55rem 0; background: rgb(250 244 237 / 0.09); }
+  .bench-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--level);
+    transform: scaleX(var(--w));
+    transform-origin: left;
+    transition: transform .7s cubic-bezier(.2,.8,.2,1), background .3s ease;
+  }
+  .bench-tick { position: absolute; top: -3px; bottom: -3px; width: 1px; background: rgb(250 244 237 / 0.6); }
+
+  .bench-all { display: flex; flex-wrap: wrap; gap: 0.1rem 1.25rem; font-size: 0.75rem; color: #c1a5d4; }
+  .bench-all b { font-weight: 400; }
+  .bench-all .is-on { color: var(--cream); }
+
+  .bench-foot { margin-top: 1.5rem; font-size: 0.75rem; line-height: 1.6; color: var(--soft); }
+  .bench-foot a { color: var(--cream); text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (max-width: 64rem) {
+    .bench { grid-template-columns: minmax(0, 1fr); }
+    .bench-side { gap: 2rem; padding: 2rem; }
+    .bench-main { padding: 1rem 2rem 2rem; }
+    .bench-tags { grid-template-columns: repeat(3, 1fr); }
+    label span, input:checked + span { padding: 0 0 0.5rem; border-left: 0; border-bottom: 3px solid transparent; font-size: clamp(1.9rem, 9vw, 3.5rem); }
+    input:checked + span { border-color: var(--color-kubmin-cost); }
+    .bench-verdict { min-height: 11rem; }
+  }
+  @media (max-width: 40rem) {
+    .bench { border-radius: 1.25rem; }
+    .bench-side { padding: 1.5rem 1.25rem; }
+    .bench-main { padding: 0.5rem 1.25rem 1.5rem; }
+    .bench-row { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; padding: 0.9rem 0; }
+    .bench-row dt { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+    .bench-hint { margin-top: 0; }
+    .bench-all { column-gap: 0.8rem; font-size: 0.6875rem; }
+    .bench-verdict h3 { font-size: 1.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    label span, .bench-fill, .bench-note { transition: none; }
+  }
+</style>

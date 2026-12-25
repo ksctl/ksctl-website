@@ -1,0 +1,12 @@
+/* paper and deep green theme shared by the homepage and the About page */
+body {
+  --color-global-background: #f7f5eb;
+  --color-global-foreground: #102f28;
+  --color-global-primary: #006e56;
+  --color-global-card: #fffef8;
+  --color-global-muted-foreground: #4d625a;
+  --color-global-border: #d5d9cc;
+}
+#mainNav.nav-scrolled-light {
+  background-color: var(--color-global-background);
+}

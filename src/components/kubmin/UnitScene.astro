@@ -1,0 +1,171 @@
+---
+// § drawn with the isometric-technical-drawing kernel: every point is projected from world units
+import { createIso, fit } from "@/lib/isometric.js";
+import { measurementUnit } from "@/data/kubmin";
+
+const { explainer } = measurementUnit;
+
+const TALL = 92;
+// column heights keep the ratio of the numbers inside each view: 10 to 15, then 0.10 to 0.05
+const HEIGHTS = [{ total: 60, each: 80 }, { total: 90, each: 40 }];
+const PLACES = [[0, 0], [165, -165]];
+
+const plates = PLACES.map(([x, y]) => ({ x, y, z: 0, w: 170, d: 120, h: 26, r: 6 }));
+const columns = PLACES.map(([x, y]) => ({ x: x + 16, y: y + 34, z: 26, w: 52, d: 52, h: TALL, r: 5 }));
+const frame = fit([...plates, ...columns.map((c) => ({ ...c, h: TALL + 30 }))], { width: 760, pad: 16 });
+const k = createIso(frame);
+const faces = (f: any) => ["left", "right", "edges", "top"].map((role) => ({ role, d: f[role] }));
+
+const releases = explainer.releases.map((r, i) => {
+  const [x, y] = PLACES[i];
+  const column = columns[i];
+  const shape = k.rising(column);
+  const [tx, ty] = k.iso(column.x + column.w / 2, column.y + column.d / 2, column.z + TALL);
+  const spots = Array.from({ length: 12 }, (_, n) => ({ x: x + 88 + Math.floor(n / 4) * 25, y: y + 14 + (n % 4) * 25, z: 26, w: 18, d: 18, h: 18 }));
+  // filled column by column, painted back to front
+  const blocks = spots.map((s, n) => ({ s, filled: n < r.blocks })).sort((a, b) => a.s.x + a.s.y - b.s.x - b.s.y);
+  return {
+    ...r,
+    id: `unit-column-${i}`,
+    plate: faces(k.slab(plates[i])),
+    title: k.onPlane("left", [x + 14, y + 120, 8]),
+    shape,
+    column: faces(shape),
+    sinkTotal: (TALL - HEIGHTS[i].total) * frame.scale,
+    sinkEach: (TALL - HEIGHTS[i].each) * frame.scale,
+    tx,
+    ty: ty - 26 * frame.scale - 14,
+    blocks: blocks.map(({ s, filled }) => (filled ? faces(k.slab(s)) : [{ role: "empty", d: k.quad(s.x, s.y, s.w, s.d, s.z) }])),
+  };
+});
+---
+
+<div class="unit" id="km-unit" data-view="each">
+  <div class="copy">
+    <h3>{explainer.title}</h3>
+    <p>{explainer.body}</p>
+    <div class="switch" role="group" aria-label={explainer.switchLabel} hidden>
+      {explainer.views.map((v) => <button type="button" data-view={v.id} aria-pressed="false">{v.name}</button>)}
+    </div>
+    <div class="verdict" aria-live="polite">
+      {explainer.views.map((v) => <p data-says={v.id}>{v.says}</p>)}
+    </div>
+    <p class="note">{explainer.note}</p>
+  </div>
+
+  <svg viewBox={`0 0 ${frame.width} ${frame.height}`} role="img" aria-label={explainer.label}>
+    <defs>{releases.map((r) => <clipPath id={r.id}><path d={r.shape.silhouette} /></clipPath>)}</defs>
+    {[...releases].reverse().map((r) => (
+      <g class={`release is-${r.key}`} style={`--total: ${r.sinkTotal.toFixed(2)}px; --each: ${r.sinkEach.toFixed(2)}px`}>
+        {r.plate.map((f) => <path class={f.role} d={f.d} />)}
+        <text class="title" transform={r.title}>{r.name}</text>
+        <g class="energy">
+          <g clip-path={`url(#${r.id})`}>
+            <g class="lift">{r.column.map((f) => <path class={f.role} d={f.d} />)}</g>
+          </g>
+          <path class="edges" d={r.shape.base} />
+        </g>
+        {r.blocks.map((b) => <g class="work">{b.map((f) => <path class={f.role} d={f.d} />)}</g>)}
+        <g class="lift">
+          <text class="value for-total" x={r.tx} y={r.ty}>{r.total}</text>
+          <text class="value for-each" x={r.tx} y={r.ty}>{r.each}</text>
+        </g>
+      </g>
+    ))}
+  </svg>
+</div>
+
+<script>
+  const unit = document.getElementById("km-unit");
+  if (unit) {
+    const buttons = [...unit.querySelectorAll<HTMLButtonElement>("button[data-view]")];
+    const show = (view: string) => {
+      unit.dataset.view = view;
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+      unit.querySelectorAll<HTMLElement>("[data-says]").forEach((p) => { p.hidden = p.dataset.says !== view; });
+    };
+    let touched = false;
+    buttons.forEach((b) => b.addEventListener("click", () => { touched = true; show(b.dataset.view!); }));
+    unit.querySelector<HTMLElement>(".switch")!.hidden = false;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      show("each");
+    } else {
+      // the total first, then what it hides
+      show("total");
+      const seen = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        seen.disconnect();
+        setTimeout(() => { if (!touched) show("each"); }, 4500);
+      }, { threshold: 0.6 });
+      seen.observe(unit.querySelector("svg")!);
+    }
+  }
+</script>
+
+<style>
+  .unit {
+    --mint: #8ad8c2;
+    --apricot: #ffb382;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+    margin-top: 4rem;
+    color: #fffaf3;
+  }
+  h3 { font-size: clamp(1.75rem, 3vw, 2.4rem); line-height: 1.12; font-weight: 500; }
+  .copy > p { margin-top: 1rem; font-size: 1.1rem; line-height: 1.6; color: #ece6f0; }
+  .switch { display: inline-flex; margin-top: 1.75rem; padding: 0.25rem; border-radius: 999px; background: #2b2440; }
+  .switch[hidden] { display: none; }
+  .switch button { padding: 0.65rem 1.2rem; border-radius: 999px; font-weight: 600; color: #ece6f0; cursor: pointer; transition: background 0.25s ease, color 0.25s ease; }
+  .switch button[aria-pressed="true"] { background: #fffaf3; color: #2b2440; }
+  .switch button:focus-visible { outline: 2px solid var(--apricot); outline-offset: 3px; }
+  .verdict { min-height: 5.5rem; margin-top: 1.25rem; font: 500 1.35rem / 1.35 var(--font-kubmin-display); }
+  .copy > .note { margin-top: 0.5rem; font-size: 0.85rem; }
+
+  svg {
+    --top: #6d6793;
+    --left: #46406a;
+    --right: #38325a;
+    --edge: #aba4cf;
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  path { stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; transition: fill 0.5s ease, stroke 0.5s ease; }
+  .top { fill: var(--top); stroke: var(--edge); }
+  .left { fill: var(--left); }
+  .right { fill: var(--right); }
+  .edges { fill: none; stroke: var(--edge); }
+  .empty { fill: none; stroke: #8b84b0; stroke-dasharray: 3 3; }
+  .title { fill: #fffaf3; font: 600 17px var(--font-kubmin-body); }
+  .work { --top: #fffaf3; --left: #cfc7dc; --right: #aaa0bd; --edge: #46406a; }
+
+  /* the lower reading of the two is mint, the higher one apricot */
+  .unit[data-view="total"] .is-a, .unit[data-view="each"] .is-b { --accent: var(--mint); --sink: var(--total); }
+  .unit[data-view="total"] .is-b, .unit[data-view="each"] .is-a { --accent: var(--apricot); --sink: var(--total); }
+  .unit[data-view="each"] .release { --sink: var(--each); }
+  .energy {
+    --top: var(--accent);
+    --left: color-mix(in oklab, var(--accent), #2b2440 28%);
+    --right: color-mix(in oklab, var(--accent), #2b2440 50%);
+    --edge: #2b2440;
+  }
+  .lift { transform: translateY(var(--sink)); transition: transform 0.9s cubic-bezier(.3,.8,.2,1); }
+  .value { fill: var(--accent); font: 500 32px var(--font-kubmin-display); text-anchor: middle; transition: opacity 0.35s ease, fill 0.5s ease; }
+  .unit[data-view="total"] .for-each, .unit[data-view="each"] .for-total { opacity: 0; }
+
+  @media (max-width: 60rem) {
+    .unit { grid-template-columns: minmax(0, 1fr); }
+    svg { max-width: 42rem; margin-inline: auto; }
+  }
+  @media (max-width: 40rem) {
+    .title { font-size: 21px; }
+    .value { font-size: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .unit * { transition: none; }
+  }
+</style>

@@ -12,13 +12,9 @@ const trustGridClass = trustSignals.items.length >= 4
     <div class="text-center mb-12">
       <span class="km-eyebrow" style="justify-content: center;">{trustSignals.label}</span>
     </div>
-    <div class={`grid grid-cols-1 ${trustGridClass} gap-px overflow-hidden rounded-2xl km-paper`}>
-      {trustSignals.items.map((item, i) => (
-        <a href={item.href} target="_blank" rel="noopener noreferrer" class="group relative p-8 md:p-10 transition-colors" style="background: var(--color-kubmin-surface); outline: 1px solid var(--color-kubmin-border); outline-offset: -1px;">
-          <div class="km-mono text-xs tracking-[0.22em] uppercase mb-6" style="color: var(--color-kubmin-subtle-text)">
-            <span class="km-dot mr-2" style="background: var(--color-kubmin-iris)"></span>
-            foundation · 0{i + 1}
-          </div>
+    <div class={`grid grid-cols-1 ${trustGridClass} gap-10 lg:gap-16`}>
+      {trustSignals.items.map((item) => (
+        <a href={item.href} target="_blank" rel="noopener noreferrer" class="group">
           <h4 class="km-display italic text-2xl font-medium mb-3 flex items-center gap-2 transition-colors group-hover:[color:var(--color-kubmin-primary-700)]" style="color: var(--color-kubmin-text)">
             {item.title}
             <svg class="w-4 h-4 -translate-x-1 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
@@ -26,6 +22,16 @@ const trustGridClass = trustSignals.items.length >= 4
           <p class="text-sm leading-relaxed" style="color: var(--color-kubmin-subtle-text)">{item.body}</p>
         </a>
       ))}
+    </div>
+    <div class="mt-12 pt-8 border-t flex flex-wrap items-baseline justify-between gap-x-12 gap-y-4" style="border-color: var(--color-kubmin-border)">
+      <p class="max-w-3xl text-lg leading-relaxed" style="color: var(--color-kubmin-subtle-text)">
+        <strong class="font-semibold" style="color: var(--color-kubmin-text)">{trustSignals.founder.name}</strong>{trustSignals.founder.text}
+      </p>
+      <div class="flex flex-wrap gap-x-6 gap-y-2">
+        {trustSignals.founder.links.map((link) => (
+          <a href={link.href} target="_blank" rel="noopener noreferrer" class="py-2 font-medium underline underline-offset-4" style="color: var(--color-kubmin-text)">{link.text}</a>
+        ))}
+      </div>
     </div>
   </Container>
 </section>

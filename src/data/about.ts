@@ -3,76 +3,88 @@
 // ============================================================
 
 export const meta = {
-  title: "About Us - ksctl | Sustainable Cloud Infrastructure",
-  heading: "About",
-  headingHighlight: "ksctl",
-  subheading: "Strive towards Fast, Efficient and Sustainable Computing for a better tomorrow"
+  title: "About ksctl",
+  description: "ksctl builds tools that show what software costs to run in money, energy and carbon. Meet the people behind it.",
 };
 
-export const aboutCompany = {
-  heading: "Our Story",
-  subheading: "How we're building the Fast, Efficient and Sustainable Computing",
-  story: {
-    title: "The Beginning",
-    paragraphs: [
-      "ksctl was born from a simple observation: Kubernetes has revolutionized how we deploy applications, but the environmental cost, operational expertise of cloud infrastructure continues to grow unchecked. We set out to change that.",
-      "What started as an experiment to optimize cloud deployments for cost and carbon efficiency has evolved into a comprehensive suite of tools that make sustainable infrastructure accessible to every organization, regardless of size or technical expertise."
-    ]
-  },
-  journeyHeading: "Our Journey",
+export const hero = {
+  headline: "Software has a footprint.",
+  emphasis: "We make it visible.",
+  subheadline: "ksctl builds tools for fast, efficient and sustainable computing, so teams can see what their workloads use and decide what to change.",
+};
+
+export const story = {
+  heading: "How we got here",
   timeline: [
     {
       year: "2023",
-      title: "Project Inception",
-      description: "ksctl was born from the realization that Kubernetes cluster creation can be a single command and cloud agnostic and diverse choices."
+      title: "One command, any cloud",
+      description: "ksctl started as an open source tool for creating Kubernetes clusters without being tied to one cloud provider.",
     },
     {
       year: "2024",
-      title: "First Stable Release",
-      description: "Launched v1.0 with multi-cloud support and carbon-aware region selection, gaining traction in the open-source community."
+      title: "Carbon enters the picture",
+      description: "We added carbon-aware region selection, so where a cluster runs became a choice about emissions as well as price.",
     },
     {
       year: "2025",
-      title: "Ecosystem Growth",
-      description: "Expanded features with advanced sustainability metrics, cost optimization, and a growing contributor base."
+      title: "From clusters to workloads",
+      description: "Choosing a cleaner region was only the start. We began building Kubmin to measure what each workload uses while it runs.",
     },
     {
       year: "2026",
-      title: "kubmin Launch",
-      description: "Preparing to launch kubmin, our Sustainable Workload Management"
-    }
+      title: "Kubmin becomes our focus",
+      description: "It compares cost, energy and carbon for every release. Our original CLI, kli, is archived and its source is still available.",
+    },
   ],
-  impact: {
-    heading: "Community Impact",
-    stats: [
-      { value: "250+", label: "GitHub Stars" },
-      { value: "10+", label: "Contributors" },
-      { value: "45%", label: "Avg. Carbon Reduction" }
-    ]
-  }
 };
 
+export const missionVision = [
+  {
+    title: "Our mission",
+    statement: "Help every team cut cost",
+    emphasis: "and carbon.",
+    description: "Efficient, sustainable infrastructure should be within reach of any organisation, whatever its size or technical expertise.",
+  },
+  {
+    title: "Our vision",
+    statement: "Efficiency from the start,",
+    emphasis: "not as an afterthought.",
+    description: "Developers focus on building great applications, while their infrastructure takes care of cost and environmental impact.",
+  },
+];
+
 export const teamMembers = {
-  heading: "Meet the Team",
-  subheading: "The people behind ksctl and our vision for sustainable cloud infrastructure",
+  heading: "The people behind ksctl",
   members: [
     {
       name: "Dipankar Das",
-      role: "Core Team",
+      role: "Founder, ksctl and Kubmin",
       avatar: "https://avatars.githubusercontent.com/u/65275144",
-      bio: "Kubernetes operations expert and Go developer building sustainable cloud infrastructure tools focused on environmental impact and cost efficiency.",
+      bio: "Platform engineer building tools that make workloads cheaper to run and lighter on energy. Joined the Green Software Foundation's SCI for OpenTelemetry Assembly in 2026.",
       github: "https://github.com/dipankardas011",
-      twitter: "https://x.com/DipankarDas011",
-      linkedin: "#"
+      links: [
+        { text: "Website", href: "https://dipankar-das.com/about/" },
+        { text: "LinkedIn", href: "https://linkedin.com/in/dipankar-das-1324b6206" },
+        { text: "X", href: "https://x.com/DipankarDas011" },
+      ],
     },
     {
       name: "Saiyam Pathak",
-      role: "Core Team",
+      role: "Advisor",
       avatar: "https://avatars.githubusercontent.com/u/8190114",
-      bio: "Expert in multi-cloud deployments, Kubernetes operations, and sustainable infrastructure design.",
+      bio: "Works on multi-cloud deployments, Kubernetes operations and sustainable infrastructure design.",
       github: "https://github.com/SaiyamPathak",
-      twitter: "#",
-      linkedin: "#"
-    }
-  ]
+      links: [],
+    },
+  ],
+};
+
+export const community = {
+  heading: "Build it with us",
+  body: "Ask a question, share what you are measuring or contribute to one of our projects.",
+  links: [
+    { text: "Join Discord", href: "https://discord.ksctl.com" },
+    { text: "See our GitHub", href: "https://github.com/ksctl" },
+  ],
 };

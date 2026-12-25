@@ -1,5 +1,6 @@
 ---
 import Container from "../shared/Container.astro";
+import UnitScene from "./UnitScene.astro";
 import { measurementUnit as mu } from "@/data/kubmin";
 
 const outputAccents = ["#f0d28a", "#b6d2d8", "#e8b4c0"];
@@ -35,7 +36,9 @@ const codeLines = mu.annotation.split("\n").map((line) => {
       </h2>
     </div>
 
-    <div class="mt-16 grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+    <UnitScene />
+
+    <div class="mt-20 grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
       <div class="lg:col-span-5">
         <p class="text-lg md:text-xl leading-relaxed" style="color: rgb(250 244 237 / 0.85)">
           {mu.intro}

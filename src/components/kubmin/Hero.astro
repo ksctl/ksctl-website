@@ -1,163 +1,147 @@
 ---
 import Container from "../shared/Container.astro";
-import ModernMockup from "./ModernMockup.astro";
 import { hero } from "@/data/kubmin";
 
-const { displayHeadline } = hero;
-const punchlineParts = hero.punchlineAccent
-  ? hero.punchline.split(hero.punchlineAccent)
-  : [hero.punchline];
+// Contours for the two sides of the illustration, not sampled telemetry.
+const ridges = Array.from({ length: 31 }, (_, i) => {
+  const y = 112 + i * 4;
+  const swell = Math.round(Math.sin(i / 6) * 24);
+  return {
+    before: `M0 ${y} C64 ${y - 5}, 68 ${y - 54 - swell}, ${121 + i} ${y - 31} S231 ${y + 6}, 300 ${y - 12}`,
+    after: `M300 ${y - 12} C${382 + i} ${y - 40}, ${354 + i} ${y - 109 - swell}, ${421 + i} ${y - 98 - swell} S520 ${y - 26}, 600 ${y - 46}`,
+  };
+});
 ---
 
-<section class="relative overflow-hidden km-wash-tl" id="home" style="background: var(--color-kubmin-base);">
-  <div class="km-blob km-blob-iris" style="width: 38rem; height: 38rem; top: -10rem; left: -8rem;"></div>
-  <div class="km-blob km-blob-gold" style="width: 30rem; height: 30rem; top: 4rem; right: -8rem; opacity: .35"></div>
-  <div class="km-blob km-blob-foam" style="width: 28rem; height: 28rem; bottom: -10rem; left: 30%;  opacity: .35"></div>
-
-  <div class="absolute inset-0 km-dotgrid pointer-events-none"></div>
-  <div class="absolute inset-0 km-grain opacity-[0.18] pointer-events-none"></div>
-
-  <Container class="relative z-10">
-    <div class="pt-28 md:pt-36 pb-12">
-
-      <div class="km-stagger km-stagger-1 flex items-center justify-between gap-4 mb-12 flex-wrap">
-        <a href="/product/kubmin" class="inline-flex items-center gap-3">
-          <img src={hero.logo} alt="kubmin logo" class="h-9 md:h-10 w-auto" />
-          <span class="km-display text-3xl md:text-4xl font-semibold leading-none" style="color: var(--color-kubmin-text); font-style: normal;">{hero.productName}</span>
-          <span class="km-mono text-xs uppercase tracking-[0.22em] pl-3 ml-1 border-l" style="color: var(--color-kubmin-subtle-text); border-color: var(--color-kubmin-border)">
-            by ksctl
-          </span>
-        </a>
-        <span class="km-eyebrow">
-          <span>{hero.dispatch.title}</span>
-          <span class="km-dot" style="color: var(--color-kubmin-cost)"></span>
-          <span>{hero.dispatch.meta}</span>
-        </span>
-      </div>
-
-      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-end">
-
-        <div class="lg:col-span-8">
-          <h1 class="km-stagger km-stagger-2 text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] tracking-tight font-semibold" style="color: var(--color-kubmin-text)">
-            {displayHeadline.lines.map((line) => (
-              <>
-                {line}<br />
-              </>
-            ))}
-            <span style="color: var(--color-kubmin-subtle-text)">{displayHeadline.bridge}</span><br />
-            <span class="km-grad-warm">{displayHeadline.accent}</span><span style="color: var(--color-kubmin-cost)">{displayHeadline.terminal}</span>
-          </h1>
-
-          <p class="km-stagger km-stagger-3 mt-10 text-xl md:text-2xl leading-snug max-w-2xl" style="color: var(--color-kubmin-text)">
-            {punchlineParts[0]}
-            {hero.punchlineAccent && (
-              <span class="km-italic" style="color: var(--color-kubmin-primary-700)">{hero.punchlineAccent}</span>
-            )}
-            {punchlineParts.slice(1).join(hero.punchlineAccent)}
-          </p>
-
-          <p class="km-stagger km-stagger-3 mt-5 text-base md:text-lg leading-relaxed max-w-xl" style="color: var(--color-kubmin-subtle-text)">
-            {hero.explain}
-          </p>
-
-          <dl class="km-stagger km-stagger-3 mt-6 max-w-xl space-y-1.5 text-sm leading-relaxed" style="color: var(--color-kubmin-subtle-text)">
-            {hero.terms.map(({ term, meaning }) => (
-              <div class="flex gap-3">
-                <dt class="km-mono w-14 shrink-0 font-medium" style="color: var(--color-kubmin-text)">{term}</dt>
-                <dd>{meaning}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <div class="km-stagger km-stagger-4 mt-10 flex flex-wrap items-center gap-4">
-            <a href={hero.cta.href} target="_blank" rel="noopener noreferrer" class="km-btn km-btn-primary">
-              {hero.cta.text}
-              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-            </a>
-            <a href={hero.secondaryCta.href} class="km-btn km-btn-ghost">
-              {hero.secondaryCta.text}
-            </a>
-          </div>
-
-          <div class="km-stagger km-stagger-4 mt-8 flex flex-wrap items-center gap-2">
-            {hero.trustBadges.map((badge, i) => (
-              <>
-                {i > 0 && <span class="text-xs" style="color: var(--color-kubmin-border)">/</span>}
-                <span class="text-xs km-mono tracking-wider uppercase" style="color: var(--color-kubmin-subtle-text)">{badge}</span>
-              </>
-            ))}
-          </div>
+<section id="home">
+  <Container>
+    <div class="spread">
+      <div class="intro">
+        <div class="brand km-display">
+          <img src={hero.logo} alt="" width="36" height="36" />{hero.productName}
         </div>
-
-        <aside class="km-stagger km-stagger-3 lg:col-span-4 lg:self-center">
-          <div
-            class="km-paper rounded-3xl overflow-hidden km-pipeline"
-            x-data={`{
-              shown: 0, settled: 0,
-              run() {
-                const n = ${hero.releaseReport.rows.length}, start = 500, step = 420, spin = 320;
-                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.shown = n; this.settled = n; return; }
-                this.$el.classList.add('is-animating');
-                for (let i = 0; i < n; i++) {
-                  setTimeout(() => this.shown++, start + i * step);
-                  setTimeout(() => this.settled++, start + i * step + spin);
-                }
-                setTimeout(() => this.$el.classList.add('is-done'), start + (n - 1) * step + spin + 200);
-              }
-            }`}
-            x-init="run()"
-          >
-            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-6 py-4" style="background: var(--color-kubmin-overlay); border-bottom: 1px solid var(--color-kubmin-border);">
-              <span class="km-mono text-xs uppercase tracking-[0.12em] whitespace-nowrap inline-flex items-center gap-2" style="color: var(--color-kubmin-subtle-text)">
-                <span class="km-dot" style="background: var(--color-kubmin-cost)"></span>
-                {hero.releaseReport.label}
-              </span>
-              <span class="km-mono text-xs whitespace-nowrap" style="color: var(--color-kubmin-subtle-text)">{hero.releaseReport.release}</span>
-            </div>
-            <div class="px-6 py-4">
-              {hero.releaseReport.rows.map((row, i) => (
-                <div
-                  class={`km-report-row ${row.pass ? 'is-pass' : 'is-fail'}`}
-                  x-bind:class={`{ 'is-shown': shown > ${i}, 'is-settled': settled > ${i} }`}
-                >
-                  <svg class="km-spin w-3.5 h-3.5 shrink-0 animate-spin" style="color: var(--color-kubmin-subtle-text)" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
-                  {row.pass ? (
-                    <svg class="km-mark w-3.5 h-3.5 shrink-0" style="color: var(--color-kubmin-efficiency)" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  ) : (
-                    <svg class="km-mark w-3.5 h-3.5 shrink-0" style="color: var(--color-kubmin-love)" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                  )}
-                  <span class="km-report-name shrink-0">{row.name}</span>
-                  <span class="km-report-leader" aria-hidden="true"></span>
-                  <span class="km-report-value shrink-0 tabular-nums">{row.value}</span>
-                </div>
-              ))}
-            </div>
-            <p class="km-caption km-italic text-sm leading-relaxed px-6 pb-6" style="color: var(--color-kubmin-subtle-text)">
-              {hero.releaseReport.caption}
-            </p>
-          </div>
-        </aside>
+        <h1>{hero.heading}<br /><em>{hero.accent}</em></h1>
+        <p>{hero.explain}</p>
+        <div class="actions">
+          <a href={hero.cta.href} class="km-btn km-btn-primary">
+            {hero.cta.text}
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 10H17M11 4L17 10L11 16"/></svg>
+          </a>
+          <a href={hero.secondaryCta.href} class="secondary">{hero.secondaryCta.text} <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
 
-      <div class="km-stagger km-stagger-5 relative max-w-6xl mx-auto mt-20">
-        <ModernMockup
-          imageSrc={hero.screenshot.src}
-          imageAlt={hero.screenshot.alt}
-          loading="eager"
-          glowColor="primary"
-          browserUrl={hero.screenshot.browserUrl}
-        />
-      </div>
-
-      <div class="km-stagger km-stagger-5 mt-16 km-hairline"></div>
-      <div class="km-stagger km-stagger-5 mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 km-mono text-xs uppercase tracking-[0.2em]" style="color: var(--color-kubmin-subtle-text)">
-        {hero.proofPoints.map((point, i) => (
-          <>
-            {i > 0 && <span>·</span>}
-            <span>{point}</span>
-          </>
-        ))}
-      </div>
+      <figure>
+        <figcaption class="km-mono">
+          <span>{hero.chart.workload}</span>
+          <span>{hero.chart.metric}</span>
+        </figcaption>
+        <div class="plot">
+          <div class="versions km-mono"><span>{hero.chart.before}</span><span>Deploy</span><span>{hero.chart.after}</span></div>
+          <svg viewBox="0 0 600 250" aria-hidden="true" fill="none" stroke-width="1.5">
+            {ridges.map(({before, after}, i) => (
+              <>
+                <path class="ridge" pathLength="1" d={before} stroke="var(--mint)" stroke-width={i ? 1.2 : 3} stroke-opacity={i ? 0.8 - i * 0.02 : 1} style={`--i: ${i}`} />
+                <path class="ridge is-after" pathLength="1" d={after} stroke="var(--apricot)" stroke-width={i ? 1.2 : 3} stroke-opacity={i ? 0.8 - i * 0.02 : 1} style={`--i: ${i}`} />
+              </>
+            ))}
+            <path class="marker" d="M300 0V250" stroke="#fffaf3" stroke-dasharray="3 5" />
+            <circle class="marker" cx="300" cy="100" r="6" stroke="#292337" stroke-width="3" fill="#fffaf3" />
+          </svg>
+        </div>
+        <dl>
+          {hero.changes.map(({name, delta, range, worse}) => (
+            <div><dt>{name}</dt><dd class:list={["delta km-display", { worse }]}>{delta}</dd><dd class="range km-mono">{range}</dd></div>
+          ))}
+        </dl>
+        <p class="note">{hero.chart.note}</p>
+      </figure>
     </div>
+    <nav aria-label="Kubmin sections">
+      {hero.sections.map(({name, href}) => <a href={href}>{name} <span aria-hidden="true">↘</span></a>)}
+    </nav>
   </Container>
 </section>
+
+<style>
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 5%;
+    padding: clamp(9rem, 12vw, 12rem) 0 clamp(5rem, 8vw, 8rem);
+  }
+  .brand { display: flex; align-items: center; gap: 0.65rem; font-size: 2rem; font-weight: 600; line-height: 1; }
+  .brand img { border-radius: 0.45rem; }
+  .intro h1 { color: var(--color-kubmin-text); margin: 2rem 0 1.6rem; font-size: clamp(3rem, 5.8vw, 4.9rem); line-height: 1; font-weight: 500; letter-spacing: -0.045em; font-variation-settings: 'opsz' 144; }
+  em { color: #1f7a78; font-weight: 500; }
+  .intro p { max-width: 30rem; color: var(--color-kubmin-subtle-text); font-size: clamp(1.1rem, 1.5vw, 1.28rem); line-height: 1.55; text-wrap: pretty; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; align-items: center; margin-top: 2rem; }
+  .secondary { padding-block: 0.75rem; font-weight: 600; }
+  .secondary span { margin-left: 0.25rem; }
+  .secondary:hover, nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+  figure {
+    --mint: #8ad8c2;
+    --apricot: #ffb382;
+    --gutter: clamp(1.25rem, 2.5vw, 2.25rem);
+    background: #292337;
+    color: #fffaf3;
+    border-radius: 1.25rem;
+    overflow: hidden;
+  }
+  figcaption, .versions { display: flex; justify-content: space-between; align-items: center; }
+  figcaption { padding: 1.45rem var(--gutter); font-size: 0.95rem; border-bottom: 1px solid #ffffff29; }
+  figcaption span:last-child { font-size: 0.75rem; color: #d1cada; }
+  .plot { background: radial-gradient(#ffffff18 0.75px, transparent 1px) center / 16px 16px; }
+  .versions { padding: 1.25rem var(--gutter) 0.5rem; font-size: 0.86rem; }
+  .versions span:first-child { color: var(--mint); }
+  .versions span:last-child { color: var(--apricot); }
+  .versions span:nth-child(2) { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.7rem; }
+  dl { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 var(--gutter); padding: 1.5rem 0 1.25rem; border-top: 1px solid #ffffff29; }
+  dl div { display: flex; flex-direction: column; }
+  dl div + div { padding-left: 10%; border-left: 1px solid #ffffff29; }
+  dt { color: #e5dfeb; font-size: 0.9rem; margin-top: 0.45rem; }
+  .delta { order: -1; font-size: clamp(2rem, 3vw, 2.8rem); line-height: 1.1; }
+  .delta.worse { color: var(--apricot); }
+  .range { margin-top: 0.3rem; font-size: 0.75rem; line-height: 1.5; color: #d1cada; }
+  .note { padding: 0 var(--gutter) 1.5rem; font-size: 0.8rem; line-height: 1.5; color: #d1cada; }
+  nav { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 1rem; border-block: 1px solid var(--color-kubmin-border); }
+  nav a { padding: 1.3rem 0; font-weight: 500; }
+  nav span { margin-left: 0.6rem; color: var(--color-kubmin-energy-text); }
+  @media (max-width: 60rem) {
+    .spread { grid-template-columns: 1fr; gap: 2.5rem; padding: 7rem 0 3rem; }
+    .intro, figure { width: min(100%, 38rem); margin-inline: auto; }
+    .intro h1 { font-size: clamp(2.2rem, 11.7vw, 5rem); margin: 1.5rem 0 1.25rem; }
+    .actions { gap: 0.5rem 1.25rem; margin-top: 1.4rem; }
+    nav { justify-content: center; column-gap: 1.75rem; padding-block: 0.5rem; }
+    nav a { padding: 0.7rem 0; font-size: 0.9rem; }
+    nav span { display: none; }
+  }
+  @media (max-width: 32rem) {
+    .spread { padding: 6rem 0 2rem; gap: 2rem; }
+    .brand { font-size: 1.6rem; }
+    .brand img { width: 1.8rem; }
+    .actions { font-size: 0.9rem; gap: 0.25rem 0.9rem; }
+    .km-btn { padding-inline: 1rem; }
+    figure { --gutter: 1rem; }
+    figcaption { padding-block: 0.9rem; font-size: 0.85rem; }
+    .versions { padding-top: 0.8rem; font-size: 0.75rem; }
+    dl { padding: 1rem 0 1.2rem; }
+    dl div + div { padding-left: 10%; }
+    dt { font-size: 0.75rem; }
+    .delta { font-size: 7vw; }
+    .note { padding-bottom: 1.1rem; font-size: 0.75rem; }
+  }
+
+  /* one opening sequence: old version, deploy, new version, what changed */
+  @media (prefers-reduced-motion: no-preference) {
+    .ridge { stroke-dasharray: 1; animation: ridge-draw 0.8s cubic-bezier(.4,0,.2,1) calc(0.1s + var(--i) * 10ms) backwards; }
+    .ridge.is-after { animation-delay: calc(0.95s + var(--i) * 10ms); }
+    .marker { animation: hero-rise 0.35s ease-out 0.75s backwards; }
+    .delta { animation: hero-rise 0.5s cubic-bezier(.2,.8,.2,1) 1.4s backwards; }
+    dl div:nth-child(2) .delta { animation-delay: 1.52s; }
+    dl div:nth-child(3) .delta { animation-delay: 1.64s; }
+  }
+  @keyframes ridge-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes hero-rise { from { opacity: 0; transform: translateY(10px); } }
+</style>

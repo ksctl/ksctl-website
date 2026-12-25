@@ -3,9 +3,9 @@
 // ============================================================
 
 export const meta = {
-  title: "Kubmin — The Release Check Your Pipeline Skips",
+  title: "Kubmin — Kubernetes cost, energy and carbon by release",
   description:
-    "For Kubernetes workloads, Kubmin shows which image version raised estimated workload cost, energy per request, or carbon.",
+    "Your deploy passed. What got worse? Kubmin compares estimated cost, energy and carbon for every image version on Kubernetes, then ranks what to fix.",
 };
 
 export const links = {
@@ -17,83 +17,96 @@ export const links = {
   blog: "https://dipankar-das.com/blog/kubelet-config-rabbit-hole-sizing-kubernetes-nodes/",
 };
 
-// ---- IMAGES ----
-export const images = {
-  logo: "/kubmin-logo-purple.svg",
-  screenshots: {
-    hero: "/kubmin/cover.webp",
-    redis: "/kubmin/compare-redis-casestudy.webp",
-  },
-};
-
 // ---- HERO ----
 export const hero = {
-  displayHeadline: {
-    lines: ["Your release passed", "the pipeline."],
-    bridge: "Now find",
-    accent: "what got worse",
-    terminal: ".",
-  },
-  punchline:
-    "Which image version raised estimated workload cost, used more energy per request, or wasted more resources? Kubmin shows you after it runs.",
-  punchlineAccent: "Kubmin shows you after it runs.",
-  explain:
-    "Within hours, Kubmin compares estimated workload cost, CPU, and memory by image version, alongside energy, SCI, and SEI per request, job, or transaction. Then it ranks fixes by estimated impact.",
-  terms: [
-    { term: "SCI", meaning: "Software Carbon Intensity: carbon per unit of work" },
-    { term: "SEI", meaning: "Software Energy Intensity: energy per unit of work" },
-    { term: "Kepler", meaning: "the CNCF project that attributes energy to each container" },
-  ],
-  cta: { text: "Start Free", href: links.app },
-  secondaryCta: { text: "See the Redis comparison", href: "#demo" },
-  logo: images.logo,
   productName: "kubmin",
-  dispatch: {
-    title: "The kubmin dispatch",
-    meta: "Vol. 02 · Runtime Evidence",
+  logo: "/kubmin-logo-purple.svg",
+  heading: "Your deploy passed.",
+  accent: "What got worse?",
+  explain: "Kubmin compares the estimated cost, energy and carbon of every image version you run in Kubernetes, then ranks fixes by estimated impact.",
+  cta: { text: "Start free", href: links.app },
+  secondaryCta: { text: "Compare Redis versions", href: "#demo" },
+  // § same measurements as productDemo.bench below
+  chart: {
+    workload: "redis",
+    metric: "Energy / container-hour",
+    before: "8.2.1",
+    after: "8.4.0",
+    note: "Real Redis benchmark, 5 h on 8.2.1 and 6 h on 8.4.0. The curve is illustrative.",
   },
-  releaseReport: {
-    label: "pipeline report",
-    release: "checkout-api · v2.4.1",
-    rows: [
-      { name: "unit tests", value: "482 passed", pass: true },
-      { name: "integration", value: "61 passed", pass: true },
-      { name: "chaos drill", value: "survived", pass: true },
-      { name: "estimated cost / hr", value: "unmeasured", pass: false },
-      { name: "kWh / request", value: "unmeasured", pass: false },
-      { name: "gCO₂e · SCI", value: "unmeasured", pass: false },
-    ],
-    caption:
-      "The pipeline checks whether it ships. Kubmin shows what changed after it runs.",
-  },
-  trustBadges: [
-    "Kepler (CNCF)",
-    "SCI-aligned · SEI provisional",
-    "EKS/AKS/GKE/K3s/Kubeadm",
-    "OpenTelemetry",
+  changes: [
+    { name: "Energy", delta: "+40%", range: "0.0072 → 0.0101 kWh", worse: true },
+    { name: "CPU (P95)", delta: "+63%", range: "149m → 243m", worse: true },
+    { name: "Est. cost / hr", delta: "−23%", range: "$0.0388 → $0.0297", worse: false },
   ],
-  proofPoints: [
-    "estimated workload cost",
-    "runtime evidence by image version",
-    "SCI carbon + SEI energy",
-    "ranked fixes by estimated impact",
+  sections: [
+    { name: "Product tour", href: "#features" },
+    { name: "Energy & carbon", href: "#energy" },
+    { name: "Setup", href: "#setup" },
+    { name: "Pricing", href: "#pricing" },
+    { name: "FAQ", href: "#faq" },
   ],
-  screenshot: {
-    src: images.screenshots.hero,
-    alt: "Kubmin dashboard showing estimated workload cost, energy, and efficiency metrics",
-    browserUrl: "kubmin.ksctl.com",
-  },
 };
 
 // ---- RELEASE SIMULATOR ----
 export const releaseSimulator = {
-  label: "See the gap",
-  heading: "The feedback loop",
-  headingAccent: "your pipeline is missing",
-  nodes: ["CI Pipeline", "Your Cluster", "Kubmin"] as const,
-  release: "checkout-api · v2.4.1",
-  caption:
-    "Your pipeline checks whether it ships. Kubmin shows what changed after it runs — estimated cost, energy, and carbon by image version.",
+  heading: "Your pipeline stops at deploy.",
+  headingAccent: "Kubmin starts there.",
+  lead: "A release runs in your cluster. Kubmin turns it into five answers your team can act on.",
+  nodes: ["Your cluster", "Kubmin", "Next release"],
+  sceneLabel:
+    "Isometric drawing. Your cluster feeds Kubmin, which returns five results: cost, energy, carbon, a version comparison and ranked fixes. The fixes lead to your next release.",
+  // § Redis values match productDemo.bench; the placement value matches coreFeatures 02c
+  results: [
+    {
+      question: "What does it cost to run?",
+      name: "Estimated cost",
+      change: "−23%",
+      range: "$0.0388 → $0.0297 / hour",
+      body: "An hourly cost estimate for each image version. Redis 8.4.0 came out cheaper than 8.2.1. A cost chart alone would stop here and call it a win.",
+      link: { text: "See a version profile", href: "#feature-deep-profile" },
+    },
+    {
+      question: "How much energy does it use?",
+      name: "Energy (SEI)",
+      change: "+40%",
+      range: "0.0072 → 0.0101 kWh",
+      body: "The same upgrade used 40% more energy per container-hour. Track it per request, job or transaction to see whether a release does the same work with less.",
+      link: { text: "Why energy matters", href: "#energy" },
+    },
+    {
+      question: "How much carbon does it emit?",
+      name: "Carbon (SCI)",
+      change: "−4%",
+      range: "6.48 → 6.23 gCO₂e",
+      body: "Carbon per container-hour fell slightly while energy rose. You need both numbers to judge a release, so Kubmin shows them together.",
+      link: { text: "Explore the reference data", href: "#explore" },
+    },
+    {
+      question: "What changed between versions?",
+      name: "CPU (P95)",
+      change: "+63%",
+      range: "149m → 243m",
+      body: "CPU, memory, energy, carbon and cost for every version you track, side by side. The regression has a version number, so you know where to look.",
+      link: { text: "See the full comparison", href: "#feature-version-comparison" },
+    },
+    {
+      question: "What should we fix first?",
+      name: "Placement fix",
+      change: "−33.6%",
+      range: "cost share, one workload",
+      body: "Idle replicas, oversized limits and better placement become one list, ranked by estimated monthly savings. Your team decides what goes into the next release.",
+      link: { text: "See Quick Wins", href: "#feature-quick-wins" },
+    },
+  ],
+  alsoTitle: "Also included",
+  also: [
+    "Region and instance comparison",
+    "Idle workload detection",
+    "Use your observability stack, or let Kubmin deploy one",
+    "One helm command, no kubeconfig shared",
+  ],
+  note: "Cost, energy, carbon and CPU: real Redis benchmark, 8.2.1 → 8.4.0, energy and carbon per container-hour. The placement fix is a separate example. Costs are estimates, not invoices.",
 };
 
 // ---- PROBLEM STATEMENT ----
@@ -130,33 +143,38 @@ export const productDemo = {
     label: "reproduce this demo yourself",
     href: "https://github.com/ksctl/kubmin-demos/tree/main/redis-8-4-version-compare",
   },
-  screenshot: {
-    src: images.screenshots.redis,
-    alt: "Kubmin comparison showing CPU, memory, energy, SCI, SEI, and estimated workload cost across Redis 8.6.1, 8.4.0, and 8.2.1",
-    browserUrl: "kubmin.ksctl.com/workloads/compareall",
+  // § every value is read from public/kubmin/compare-redis-casestudy.webp
+  bench: {
+    pickLabel: "Pick a Redis version",
+    initial: "8.4.0",
+    versions: [
+      {
+        tag: "8.2.1",
+        verdict: "Lightest on CPU. Least energy per container-hour.",
+        detail: "But its cost estimate is 31% higher than 8.4.0. Light on resources does not always mean cheap to run.",
+      },
+      {
+        tag: "8.4.0",
+        verdict: "Cheapest to run. Hungriest for energy.",
+        detail: "It used 63% more CPU than 8.2.1 and 31% more energy than 8.6.1, yet has the lowest cost estimate. A cost chart alone would call it the winner.",
+      },
+      {
+        tag: "8.6.1",
+        verdict: "Least energy used. Highest cost estimate.",
+        detail: "The newest of the three would cost an estimated $81 more a year than 8.4.0 for this one workload.",
+      },
+    ],
+    metrics: [
+      { name: "CPU", hint: "how busy it was", unit: "P95", values: [149, 243, 152], display: ["149m", "243m", "152m"] },
+      { name: "Memory", hint: "what it held", unit: "MiB P95", values: [15.6, 15.7, 16.0], display: ["15.6", "15.7", "16.0"] },
+      { name: "Energy", hint: "power drawn over time", unit: "kWh", values: [0.006503, 0.008454, 0.006446], display: ["0.006503", "0.008454", "0.006446"] },
+      { name: "SEI", hint: "energy per unit of work", unit: "kWh / container-hour", values: [0.007197, 0.010104, 0.007419], display: ["0.007197", "0.010104", "0.007419"] },
+      { name: "SCI", hint: "carbon per unit of work", unit: "gCO₂e / container-hour", values: [6.4843, 6.2319, 6.4055], display: ["6.4843", "6.2319", "6.4055"] },
+      { name: "Cost", hint: "runtime estimate", unit: "/ hour", values: [0.0388, 0.0297, 0.0389], display: ["$0.0388", "$0.0297", "$0.0389"] },
+    ],
+    footnote: "14 measured hours in total: 5 h on 8.2.1, 6 h on 8.4.0, 3 h on 8.6.1. Lower is better. Costs are estimates, not invoices.",
+    source: { text: "See the original in Kubmin", href: "#feature-version-comparison" },
   },
-  stats: [
-    {
-      value: "63%",
-      label: "more CPU — 8.4.0 vs 8.2.1",
-      detail: "(243m vs 149m)",
-    },
-    {
-      value: "31%",
-      label: "more energy — 8.4.0 vs 8.6.1",
-      detail: "(0.00845 vs 0.00645 kWh)",
-    },
-    {
-      value: "$81",
-      label: "annualized runtime cost estimate gap — 8.6.1 vs 8.4.0",
-      detail: "($0.0389 vs $0.0297/hr median)",
-    },
-    {
-      value: "29%",
-      label: "lower energy intensity — 8.2.1 vs 8.4.0",
-      detail: "on SEI (0.007197 vs 0.010104 kWh/container-hour)",
-    }
-  ],
   insight:
     "CPU alone misses the tradeoff. Redis 8.4.0 recorded the highest P95 CPU at 243m yet the lowest median cost estimate at $0.0297/hr. Redis 8.2.1 recorded 149m CPU but $0.0388/hr. Kubmin puts cost estimates, energy, and efficiency side by side.",
   caption:
@@ -185,9 +203,10 @@ export const coreFeatures = {
       body: "Open any image tag to see hourly SCI, SEI, energy, CPU, memory, and its runtime cost estimate since Kubmin first observed it.",
       metric: "hourly SCI · SEI · kWh · estimated $",
       hasCrossRef: true,
-      glow: "primary",
       screenshot: {
         src: "/kubmin/workload-detail-hourly.webp",
+        width: 2476,
+        height: 2204,
         alt: "Kubmin hourly profile for Redis 8.2.1 showing SCI, SEI, energy, carbon, and P95 utilization",
         browserUrl: "kubmin.ksctl.com/workloads/details",
       },
@@ -200,9 +219,10 @@ export const coreFeatures = {
       body: "Compare image versions after they run. Kubmin puts estimated workload cost, CPU, and memory beside energy efficiency per request, job, or transaction.",
       metric: "found +63% CPU between Redis tags",
       hasCrossRef: true,
-      glow: "energy",
       screenshot: {
         src: "/kubmin/compare-redis-casestudy.webp",
+        width: 2716,
+        height: 2624,
         alt: "Kubmin image-version comparison showing SEI, SCI, and energy per tracked version",
         browserUrl: "kubmin.ksctl.com/workloads/compareall",
       },
@@ -213,11 +233,12 @@ export const coreFeatures = {
       title: "Placement & Region Intelligence",
       tag: "see the tradeoff before you move",
       body: "Compare instance types and regions by estimated workload cost, grid carbon intensity, renewable-energy share, and embodied carbon.",
-      metric: "estimated −$52.71/mo on one workload",
+      metric: "33.6% lower cost share on one workload",
       hasCrossRef: false,
-      glow: "energy",
       screenshot: {
         src: "/kubmin/workload-optimization-instancetype.webp",
+        width: 2476,
+        height: 2204,
         alt: "Kubmin region recommendation comparing estimated workload cost and grid carbon intensity",
         browserUrl: "kubmin.ksctl.com/workloads/analyse",
       },
@@ -230,9 +251,10 @@ export const coreFeatures = {
       body: "Turn idle replicas, overprovisioned limits, and placement options into a ranked list of estimated monthly savings.",
       metric: "ranked by estimated $/mo",
       hasCrossRef: false,
-      glow: "cost",
       screenshot: {
         src: "/kubmin/workload-analyse-quickwins.webp",
+        width: 2504,
+        height: 2198,
         alt: "Kubmin Quick Wins showing ranked estimated savings and kubectl commands",
         browserUrl: "kubmin.ksctl.com/workloads/analyse",
       },
@@ -245,9 +267,10 @@ export const coreFeatures = {
       body: "Keep Prometheus, Tempo, Loki, and Grafana, or let Kubmin deploy what is missing. OpenTelemetry and Kepler feed one release-level view of estimated workload cost and energy.",
       metric: "prometheus · tempo · loki · grafana · otel",
       hasCrossRef: false,
-      glow: "primary",
       screenshot: {
         src: "/kubmin/guided-observability.webp",
+        width: 3000,
+        height: 2298,
         alt: "Kubmin add-cluster wizard — pick a distribution, then connect existing observability backends or let Kubmin deploy the missing pieces",
         browserUrl: "kubmin.ksctl.com/kubernetes-cluster/import",
       },
@@ -265,18 +288,24 @@ export const explore = {
   screenshots: [
     {
       src: "/kubmin/explore-summary.webp",
+      width: 2870,
+      height: 2800,
       alt: "Kubmin Explore summary showing cleanest and median grid intensity, renewable share, and data-centre PUE",
       browserUrl: "kubmin.ksctl.com/explore?tab=summary",
       caption: "Summary · cleanest, median, renewable share, PUE",
     },
     {
       src: "/kubmin/explore-region.webp",
+      width: 2776,
+      height: 2274,
       alt: "Kubmin Explore regions tab listing cloud regions by grid carbon intensity and renewable share",
       browserUrl: "kubmin.ksctl.com/explore?tab=regions",
       caption: "Regions · where your runners run, and how every region of the same provider compares",
     },
     {
       src: "/kubmin/explore-instance-type.webp",
+      width: 2776,
+      height: 2274,
       alt: "Kubmin Explore instance types tab with embodied emissions and their source per instance type",
       browserUrl: "kubmin.ksctl.com/explore?tab=instances",
       caption: "Instance types · embodied emissions with source, method, and dataset year",
@@ -332,6 +361,23 @@ export const measurementUnit = {
   label: "interlude · ch. 03b",
   heading: "An hourly cost estimate is generic.",
   headingAccent: "Per request, it's yours.",
+  // made-up numbers to teach the idea: 10 Wh over 100 requests, 15 Wh over 300
+  explainer: {
+    title: "What is a functional unit?",
+    body: "One piece of useful work that you choose to count: a request, a job or a transaction. It turns \"how much did we use?\" into \"how much did each one take?\"",
+    switchLabel: "Choose how to compare the two releases",
+    label:
+      "Isometric drawing of two releases. Release A uses 10 watt-hours for 100 requests, or 0.10 each. Release B uses 15 watt-hours for 300 requests, or 0.05 each.",
+    views: [
+      { id: "total", name: "Total energy", says: "Release B uses 50% more energy. It looks like a step backwards." },
+      { id: "each", name: "Per request", says: "Release B also handled three times the requests, so each one took half the energy." },
+    ],
+    releases: [
+      { key: "a", name: "Release A", total: "10 Wh", each: "0.10 Wh each", blocks: 4 },
+      { key: "b", name: "Release B", total: "15 Wh", each: "0.05 Wh each", blocks: 12 },
+    ],
+    note: "Each small block is 25 requests. Example numbers, not measured data.",
+  },
   intro:
     "Define the work your app does — request, job, transaction, or custom metric — with one annotation. Kubmin returns energy, SCI, and SEI per unit, with its workload cost estimate alongside.",
   sciNote:
@@ -417,8 +463,27 @@ export const howItWorks = {
       body: "Point your apps at Kubmin's in-cluster OTLP gRPC or HTTP endpoint. Kubmin compares image versions and ranks changes in estimated workload cost, energy, and resource efficiency.",
     },
   ],
+  // § same facts as the FAQ: "What does the Kubmin controller install?"
+  scene: {
+    title: "What goes into your cluster",
+    intro: "The plain blocks are your apps. Everything else is lettered.",
+    label:
+      "Isometric drawing of your cluster. The Kubmin controller, the agent, Kepler and the OpenTelemetry Collector sit beside your apps. Observability backends connect from the side. Your kubeconfig stays outside.",
+    cluster: "Your cluster",
+    stack: "Observability",
+    parts: [
+      { name: "Kubmin controller", body: "You install this with one helm command. It then installs and upgrades B, C and D." },
+      { name: "Kubmin agent", body: "Installed and kept up to date for you." },
+      { name: "Kepler", body: "The CNCF project that works out energy use for each container." },
+      { name: "OpenTelemetry Collector", body: "Receives metrics, logs and traces from your apps." },
+      { name: "Observability backends", body: "Connect your own Prometheus, Tempo, Loki and Grafana. Kubmin deploys any that are missing." },
+      { name: "Your kubeconfig stays outside", body: "Kubmin never asks for it, or for your cloud credentials." },
+    ],
+  },
   screenshot: {
     src: "/kubmin/controller-install.webp",
+    width: 3000,
+    height: 2298,
     alt: "Kubmin runner page showing the single helm command that installs the Kubmin controller in your cluster",
     browserUrl: "kubmin.ksctl.com/runners/detail",
   },
@@ -573,6 +638,15 @@ export const trustSignals = {
       href: links.gsf,
     },
   ],
+  // § title as on dipankar-das.com/about; the Assembly is due to end 31 Dec 2026, so keep this in the past tense
+  founder: {
+    name: "Dipankar Das",
+    text: ", founder of ksctl and Kubmin, joined the Green Software Foundation's SCI for OpenTelemetry Assembly in 2026. It set out to agree a shared way to report software carbon.",
+    links: [
+      { text: "About the Assembly", href: "https://greensoftware.foundation/assemblies/sci-for-open-telemetry/" },
+      { text: "About Dipankar", href: "https://dipankar-das.com/about/" },
+    ],
+  },
 };
 
 // ---- FAQ ----

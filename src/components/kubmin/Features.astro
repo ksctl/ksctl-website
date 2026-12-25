@@ -106,12 +106,7 @@ const headingParts = coreFeatures.headingAccent
             </div>
 
             <div class={`lg:col-span-7 min-w-0 ${flip ? "lg:order-1" : ""}`}>
-              <ModernMockup
-                imageSrc={f.screenshot.src}
-                imageAlt={f.screenshot.alt}
-                browserUrl={f.screenshot.browserUrl}
-                glowColor={f.glow as "cost" | "energy" | "primary"}
-              />
+              <ModernMockup imageSrc={f.screenshot.src} imageAlt={f.screenshot.alt} width={f.screenshot.width} height={f.screenshot.height} browserUrl={f.screenshot.browserUrl} />
             </div>
           </article>
         );

@@ -1,0 +1,209 @@
+---
+// § drawn with the isometric-technical-drawing kernel: every point is projected from world units
+import { createIso, fit, rrect } from "@/lib/isometric.js";
+import { releaseSimulator as sim } from "@/data/kubmin";
+
+const cluster = { x: -230, y: 15, z: 0, w: 150, d: 110, h: 28, r: 5 };
+const kubmin = { x: 0, y: 0, z: 0, w: 260, d: 150, h: 44, r: 8 };
+const next = { x: 320, y: 15, z: 0, w: 150, d: 120, h: 28, r: 5 };
+const cube = { x: 369, y: 49, z: 28, w: 52, d: 52, h: 52 };
+const pods = [30, 40, 26, 36, 46, 32, 24, 34, 28].map((h, i) => ({
+  x: -220 + (i % 3) * 47, y: 23 + Math.floor(i / 3) * 33, z: 28, w: 36, d: 26, h,
+}));
+
+// one silhouette per result; within a module the back block comes first
+const better = "var(--mint)";
+const worse = "var(--apricot)";
+const shapes = [
+  [{ y: 56, w: 38, d: 38, h: 66, r: 19, text: "$", tone: better, seams: [11, 22, 33, 44, 55] }],
+  [{ y: 55, w: 40, d: 40, h: 72, r: 4, text: "kWh", tone: worse, seams: [18, 36, 54] }],
+  [{ y: 55, w: 40, d: 40, h: 60, r: 12, text: "CO₂", tone: better, seams: [] }],
+  // heights keep the 243m to 149m ratio
+  [
+    { y: 46, w: 40, d: 26, h: 70, r: 0, text: "new", tone: worse, seams: [] },
+    { y: 77, w: 40, d: 26, h: 43, r: 0, text: "old", tone: better, seams: [] },
+  ],
+  [
+    { y: 44, w: 40, d: 18, h: 74, r: 0, text: "1", tone: better, seams: [] },
+    { y: 65, w: 40, d: 18, h: 50, r: 0, text: "2", tone: better, seams: [] },
+    { y: 86, w: 40, d: 18, h: 28, r: 0, text: "3", tone: better, seams: [] },
+  ],
+].map((blocks, i) => blocks.map((b) => ({ ...b, x: 12 + i * 49, z: kubmin.h })));
+const REST = 5;
+
+const frame = fit([cluster, kubmin, next, cube, ...pods, ...shapes.flat()], { width: 760, pad: 16 });
+const k = createIso(frame);
+
+const faces = (f: any) => ["left", "right", "edges", "top"].map((role) => ({ role, d: f[role] }));
+const seam = (b: any, dz: number) => {
+  const { points, split } = rrect(b.x, b.y, b.w, b.d, b.r);
+  return k.pathOf(points.slice(0, split + 1).map(([x, y]) => k.iso(x, y, b.z + dz)), false);
+};
+const ports = (x: number, y0: number, n: number, gap: number, z: number, r: number) =>
+  Array.from({ length: n }, (_, i) => k.ring("x", [x, y0 + i * gap, z], r) + k.ring("x", [x, y0 + i * gap, z], r * 0.35)).join("");
+const vents = (x: number, y: number, n: number, z0: number, z1: number) =>
+  Array.from({ length: n }, (_, i) => k.seg(k.iso(x + i * 6, y, z0), k.iso(x + i * 6, y, z1))).join("");
+
+const modules = shapes.map((blocks, m) => {
+  const lead = blocks[0];
+  const inset = lead.r * (1 - Math.SQRT1_2);
+  const [tx, ty] = k.iso(lead.x + inset, lead.y + inset, lead.z + lead.h);
+  return {
+    ...sim.results[m],
+    tx,
+    ty,
+    tone: lead.tone,
+    blocks: blocks.map((b, i) => {
+      const shape = k.rising(b);
+      return {
+        ...b,
+        clip: `loop-${m}-${i}`,
+        shape,
+        faces: faces({ ...shape, ...k.slab(b, { frontEdge: b.r * 2 < b.w }) }),
+        lines: b.seams.map((dz) => seam(b, dz)).join(""),
+        sink: shape.drop * (1 - REST / b.h),
+        textAt: k.onPlane("top", [b.x + b.w / 2, b.y + b.d / 2, b.z + b.h]),
+      };
+    }),
+  };
+});
+
+const cables = [
+  { on: "1 2 3 4 5", x: cluster.x + cluster.w, length: -cluster.x - cluster.w },
+  { on: "5", x: kubmin.w, length: next.x - kubmin.w },
+].map(({ on, x, length }) => ({
+  on,
+  track: k.quad(x, 68, length, 14, 0),
+  packets: Array.from({ length: Math.floor(length / 15) }, (_, i) => k.quad(x + 5 + i * 15, 73, 9, 4, 0)),
+}));
+const title = (b: any, dx: number, dz: number) => k.onPlane("left", [b.x + dx, b.y + b.d, dz]);
+---
+
+<svg class="scene" viewBox={`0 0 ${frame.width} ${frame.height}`} aria-hidden="true">
+  <defs>
+    {modules.flatMap((m) => m.blocks.map((b) => <clipPath id={b.clip}><path d={b.shape.silhouette} /></clipPath>))}
+  </defs>
+
+  {cables.map((c) => (
+    <g class:list={["cable", { "is-on": c.on.includes("1") }]} data-on={c.on}>
+      <path class="track" d={c.track} />
+      {c.packets.map((d, i) => <path class="packet" d={d} style={`--i: ${i}`} />)}
+    </g>
+  ))}
+
+  <g>
+    {faces(k.slab(cluster)).map((f) => <path class={f.role} d={f.d} />)}
+    <path class="etch" d={ports(cluster.x + cluster.w, 34, 3, 36, 14, 8)} />
+    <text class="title" transform={title(cluster, 12, 9)}>{sim.nodes[0]}</text>
+    {pods.map((p) => <g class="pod">{faces(k.slab(p)).map((f) => <path class={f.role} d={f.d} />)}</g>)}
+  </g>
+
+  <g class="kubmin">
+    {faces(k.slab(kubmin)).map((f) => <path class={f.role} d={f.d} />)}
+    <path class="etch" d={k.outline(6, 36, 248, 76, 6, kubmin.h) + vents(196, kubmin.d, 9, 14, 30) + ports(kubmin.w, 30, 3, 45, 22, 13)} />
+    <text class="title is-big" transform={title(kubmin, 18, 13)}>{sim.nodes[1]}</text>
+    {modules.map((m, i) => (
+      <g class:list={["module", { "is-on": i === 0 }]} data-on={i + 1}>
+        {m.blocks.map((b, n) => (
+          <g style={`--accent: ${b.tone}; --sink: ${b.sink.toFixed(2)}px; --n: ${n}`}>
+            <g clip-path={`url(#${b.clip})`}>
+              <g class="lift">
+                {b.faces.map((f) => <path class={f.role} d={f.d} />)}
+                {b.lines && <path class="etch" d={b.lines} />}
+                <g transform={b.textAt}><text class="glyph" y="5">{b.text}</text></g>
+              </g>
+            </g>
+            <path class="edges" d={b.shape.base} />
+          </g>
+        ))}
+      </g>
+    ))}
+  </g>
+
+  <g class="next" data-on="5">
+    {faces(k.slab(next)).map((f) => <path class={f.role} d={f.d} />)}
+    <text class="title" transform={title(next, 10, 9)}>{sim.nodes[2]}</text>
+    <g class="cube">
+      {faces(k.slab(cube)).map((f) => <path class={f.role} d={f.d} />)}
+      <path class="etch" d={k.quad(cube.x + 21, cube.y, 10, cube.d, cube.z + cube.h)} />
+    </g>
+  </g>
+
+  {modules.map((m, i) => (
+    <g class:list={["tag", { "is-on": i === 0 }]} data-on={i + 1} style={`--accent: ${m.tone}`}>
+      <path class="leader" d={`M${m.tx} ${m.ty}V${m.ty - 78}`} />
+      <circle class="anchor" cx={m.tx} cy={m.ty} r="3.5" />
+      <text class="tag-name" x={m.tx + 12} y={m.ty - 65}>{m.name}</text>
+      <text class="tag-value" x={m.tx + 12} y={m.ty - 31}>{m.change}</text>
+      <text class="tag-range" x={m.tx + 12} y={m.ty - 11}>{m.range}</text>
+    </g>
+  ))}
+</svg>
+
+<style>
+  .scene {
+    --surface: #2a2342;
+    --top: #40375f;
+    --left: #2f284b;
+    --right: #241e3a;
+    --edge: #8f83b5;
+    --etch: #62577f;
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-family: var(--font-kubmin-body);
+  }
+  path, circle { stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; transition: fill 0.4s ease, stroke 0.4s ease; }
+  .top { fill: var(--top); stroke: var(--edge); }
+  .left { fill: var(--left); }
+  .right { fill: var(--right); }
+  .edges { fill: none; stroke: var(--edge); }
+  .etch { fill: none; stroke: var(--etch); }
+  .title { fill: #fffaf3; font-size: 18px; font-weight: 600; }
+  .title.is-big { font-family: var(--font-kubmin-display); font-size: 30px; }
+  .kubmin { --top: #2f7471; --left: #235654; --right: #193f40; --edge: #7fc4b7; --etch: #4f9690; }
+
+  /* a result takes its colour only while it is the one being shown */
+  .module { --top: #3a817d; --left: #28605d; --right: #1d4748; }
+  .module.is-on > g, .pod, .next.is-on .cube {
+    --top: color-mix(in oklab, var(--surface), var(--accent) 78%);
+    --left: color-mix(in oklab, var(--surface), var(--accent) 52%);
+    --right: color-mix(in oklab, var(--surface), var(--accent) 32%);
+    --edge: var(--accent);
+    --etch: var(--accent);
+  }
+  .pod { --accent: #a99bd0; }
+  .next { --accent: var(--mint); }
+  .lift { transform: translateY(var(--sink)); transition: transform 0.6s cubic-bezier(.2,.8,.2,1) calc(var(--n) * 90ms); }
+  .is-on .lift { transform: none; }
+  .glyph { fill: #fffaf3; font-size: 14px; font-weight: 700; text-anchor: middle; transition: fill 0.4s ease; }
+  .is-on .glyph { fill: #1f1a2e; }
+
+  .track { fill: #2a2342; stroke: #544a72; }
+  .packet { fill: #62577f; }
+  .cable.is-on .packet { fill: var(--mint); }
+
+  .tag { opacity: 0; transition: opacity 0.15s ease; }
+  .tag.is-on { opacity: 1; transition: opacity 0.4s ease 0.4s; }
+  .leader { stroke: var(--accent); }
+  .anchor { fill: #1f1a2e; stroke: var(--accent); }
+  .tag-name { fill: #fffaf3; font-size: 17px; font-weight: 600; }
+  .tag-value { fill: var(--accent); font-family: var(--font-kubmin-display); font-size: 36px; font-weight: 500; }
+  .tag-range { fill: #e5dfeb; font-size: 15px; }
+
+  @media (max-width: 40rem) {
+    /* the text below the drawing shows the before and after values instead */
+    .tag-range { display: none; }
+    .title { font-size: 21px; }
+    .tag-name { font-size: 25px; transform: translateY(-4px); }
+    .tag-value { font-size: 52px; transform: translateY(10px); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cable.is-on .packet { animation: packet-run 1.1s linear calc(var(--i) * 120ms) 4; }
+  }
+  @keyframes packet-run { 50% { opacity: 0.15; } }
+  @media (prefers-reduced-motion: reduce) {
+    .scene * { transition: none !important; }
+  }
+</style>

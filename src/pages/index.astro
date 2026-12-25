@@ -8,6 +8,7 @@ import CallToAction from "../components/home/CallToAction.astro";
 import Layout from "../layouts/Layout.astro";
 import "../styles/global.css";
 import "../styles/company.css";
+import "../styles/paper.css";
 import { meta } from "@/data/home";
 ---
 
@@ -21,17 +22,3 @@ import { meta } from "@/data/home";
   </main>
   <AppFooter />
 </Layout>
-
-<style is:global>
-  body {
-    --color-global-background: #f7f5eb;
-    --color-global-foreground: #102f28;
-    --color-global-primary: #006e56;
-    --color-global-card: #fffef8;
-    --color-global-muted-foreground: #4d625a;
-    --color-global-border: #d5d9cc;
-  }
-  #mainNav.nav-scrolled-light {
-    background-color: var(--color-global-background);
-  }
-</style>

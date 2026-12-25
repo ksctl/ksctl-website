@@ -1,41 +1,113 @@
 ---
 import AppHeader from "../components/shared/AppHeader.astro";
 import AppFooter from "../components/shared/AppFooter.astro";
-import Layout from "../layouts/Layout.astro";
 import Container from "../components/shared/Container.astro";
-import AboutCompany from "../components/about/AboutCompany.astro";
-import MissionVision from "../components/shared/MissionVision.astro";
-import TeamMembers from "../components/shared/TeamMembers.astro";
+import Layout from "../layouts/Layout.astro";
 import "../styles/global.css";
 import "../styles/company.css";
-import { meta } from "@/data/about";
+import "../styles/paper.css";
+import { meta, hero, story, missionVision, teamMembers, community } from "@/data/about";
 ---
 
-<Layout title={meta.title} image="/images/og-main.png">
-  <!-- Page-wide grid background -->
-  <div class="fixed inset-0 -z-10 pointer-events-none bg-global-background"></div>
-  <div class="fixed inset-0 -z-10 pointer-events-none bg-[linear-gradient(to_right,var(--ksctl-grid-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--ksctl-grid-line)_1px,transparent_1px)] bg-[size:40px_40px]"></div>
-
+<Layout title={meta.title} description={meta.description} image="/images/og-main.png">
   <AppHeader />
-  <main class="pt-28">
-    <!-- Redirect to home #team anchor -->
-    <section id="team" class="relative py-24">
+  <main class="bg-[#f7f5eb] text-[#102f28] dark:bg-[#0b241f] dark:text-[#f7f5eb]">
+    <section class="hero">
       <Container>
-        <!-- Page Header -->
-        <div class="text-center max-w-3xl mx-auto mb-16">
-          <h1 class="text-5xl md:text-6xl font-bold text-ksctl-foreground mb-6">
-            {meta.heading} <span class="text-ksctl-primary">{meta.headingHighlight}</span>
-          </h1>
-          <p class="text-xl text-ksctl-muted-foreground">
-            {meta.subheading}
-          </p>
-        </div>
+        <p class="name"><strong>ksctl</strong> about us</p>
+        <h1>{hero.headline} <em>{hero.emphasis}</em></h1>
+        <p class="description">{hero.subheadline}</p>
+      </Container>
+      <svg class="ribbon" viewBox="0 0 1440 260" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true">
+        {Array.from({ length: 21 }, (_, i) => (
+          <path vector-effect="non-scaling-stroke" d={`M-10 ${150 + i * 4} C260 ${20 + i * 7} 470 ${40 + i * 5} 720 ${130 + i * 2} S1190 ${220 + i} 1450 ${30 + i * 5}`} />
+        ))}
+      </svg>
+    </section>
 
-        <AboutCompany />
-        <MissionVision />
-        <TeamMembers />
+    <section class="py-20 lg:py-28">
+      <Container>
+        <h2 class="text-4xl font-semibold mb-10">{story.heading}</h2>
+        <ol>
+          {story.timeline.map((item) => (
+            <li class="grid gap-x-10 gap-y-2 md:grid-cols-[1fr_2fr_3fr] items-baseline border-t border-current/20 py-8">
+              <span class="year">{item.year}</span>
+              <h3 class="text-2xl font-semibold leading-snug">{item.title}</h3>
+              <p class="max-w-xl text-lg leading-relaxed">{item.description}</p>
+            </li>
+          ))}
+        </ol>
+      </Container>
+    </section>
+
+    <section id="mission" class="bg-[#102f28] text-[#f7f5eb] py-24 lg:py-32">
+      <Container>
+        <div class="grid lg:grid-cols-2 gap-16">
+          {missionVision.map((item) => (
+            <div>
+              <h2 class="font-mono text-sm mb-6">{item.title}</h2>
+              <p class="text-4xl xl:text-5xl leading-[1.1] tracking-tight">{item.statement} <em class="block font-serif text-[#a9ebbd]">{item.emphasis}</em></p>
+              <p class="mt-7 max-w-md text-lg leading-relaxed text-white/80">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </Container>
+    </section>
+
+    <section id="team" class="py-20 lg:py-28">
+      <Container>
+        <h2 class="text-4xl font-semibold mb-10">{teamMembers.heading}</h2>
+        {teamMembers.members.map((member) => (
+          <article class="grid gap-6 md:grid-cols-[auto_1fr_2fr] md:gap-10 items-start border-t border-current/20 py-10">
+            <img src={member.avatar} width="96" height="96" class="size-24 rounded-full" loading="lazy" alt="" />
+            <div>
+              <h3 class="text-2xl font-semibold leading-snug">{member.name}</h3>
+              <p class="mt-1 text-lg">{member.role}</p>
+            </div>
+            <div>
+              <p class="max-w-2xl text-lg leading-relaxed">{member.bio}</p>
+              <div class="mt-3 flex flex-wrap gap-x-6">
+                {[{ text: "GitHub", href: member.github }, ...member.links].map((link) => (
+                  <a href={link.href} class="py-2 font-semibold hover:underline underline-offset-4" aria-label={`${member.name} on ${link.text}`}>{link.text} <span aria-hidden="true">↗</span></a>
+                ))}
+              </div>
+            </div>
+          </article>
+        ))}
+      </Container>
+    </section>
+
+    <section class="pb-24">
+      <Container>
+        <div class="flex flex-wrap items-end justify-between gap-8 border-t border-current/20 pt-12">
+          <div>
+            <h2 class="text-3xl font-semibold">{community.heading}</h2>
+            <p class="mt-3 max-w-lg text-lg leading-relaxed">{community.body}</p>
+          </div>
+          <div class="flex flex-wrap gap-x-8">
+            {community.links.map((link) => (
+              <a href={link.href} class="py-3 font-semibold hover:underline underline-offset-4">{link.text} <span aria-hidden="true">↗</span></a>
+            ))}
+          </div>
+        </div>
       </Container>
     </section>
   </main>
   <AppFooter />
 </Layout>
+
+<style>
+  main { --accent: #006e56; }
+  :global(.dark) main { --accent: #a9ebbd; }
+  .hero { padding-top: clamp(8rem, 13vw, 12rem); border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); overflow: clip; }
+  .name { display: flex; align-items: center; gap: .9rem; font: .875rem monospace; }
+  .name strong { font: bold 1.6rem 'DM Sans', sans-serif; letter-spacing: -.06em; }
+  h1 { margin: 2rem 0 1.6rem; font-size: min(7.35vw, 6.2rem); line-height: 1.03; letter-spacing: -.026em; font-weight: 600; }
+  h1 em { display: block; color: var(--accent); font-family: Georgia, serif; font-weight: 400; letter-spacing: -.055em; }
+  .description { max-width: 38rem; font-size: clamp(1rem, 1.45vw, 1.25rem); line-height: 1.6; }
+  .ribbon { display: block; width: 100%; height: clamp(9rem, 18vw, 17rem); margin-top: 1.5rem; color: var(--accent); stroke-width: 1.4; }
+  .year { color: var(--accent); font: italic 2.6rem / 1 Georgia, serif; letter-spacing: -.04em; }
+  @media (max-width: 48rem) {
+    h1 { font-size: 11.5vw; margin-top: 1.5rem; }
+  }
+</style>

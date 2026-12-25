@@ -1,0 +1,158 @@
+---
+import Container from "../shared/Container.astro";
+import VmEnergyScene from "./VmEnergyScene.astro";
+import { proposal as p } from "@/data/vrapl";
+---
+
+<section class="proposal" id="how-it-could-work">
+  <Container>
+    <div class="head">
+      <div>
+        <h2>{p.heading}<br /><em>{p.headingAccent}</em></h2>
+        <p class="lead">{p.lead}</p>
+      </div>
+      <button type="button" class="play" id="vrapl-play" hidden>Play</button>
+    </div>
+
+    <div id="vrapl-demo">
+      <div class="stage" role="img" aria-label={p.scene.label}><VmEnergyScene /></div>
+      <div class="scope" aria-hidden="true"><span>{p.scope.inside}</span><span>{p.scope.outside}</span></div>
+      <ol>
+        {p.steps.map((s, i) => (
+          <li>
+            <button type="button" data-go={i + 1} aria-pressed={i === p.steps.length - 1 ? "true" : "false"}>
+              <strong>{i + 1}. {s.title}</strong>
+              <span>{s.body}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <p class="note">{p.note}</p>
+
+    <div class="channel">
+      <div>
+        <h3>{p.channel.heading}</h3>
+        <p>{p.channel.body}</p>
+        <ul>
+          {p.channel.clouds.map((c) => (
+            <li><strong>{c.name}</strong> {c.fact} <a href={c.source.href} target="_blank" rel="noopener noreferrer">{c.source.text}</a></li>
+          ))}
+        </ul>
+      </div>
+      <figure>
+        <figcaption>{p.channel.exampleTitle}</figcaption>
+        <pre tabindex="0"><code>{p.channel.example}</code></pre>
+      </figure>
+    </div>
+
+    <div class="open">
+      <h3>{p.open.heading}</h3>
+      <ul>{p.open.items.map((item) => <li>{item}</li>)}</ul>
+    </div>
+  </Container>
+</section>
+
+<script>
+  const demo = document.getElementById("vrapl-demo");
+  const play = document.getElementById("vrapl-play");
+  if (demo && play) {
+    const buttons = [...demo.querySelectorAll<HTMLButtonElement>("[data-go]")];
+    const parts = [...demo.querySelectorAll<HTMLElement>("[data-on]")];
+    const LAST = buttons.length;
+    let step = LAST;
+    let timer: number | undefined;
+    let touched = false;
+
+    const show = (to: number) => {
+      step = to;
+      demo.dataset.step = String(to);
+      parts.forEach((p) => p.classList.toggle("is-on", p.dataset.on!.split(" ").includes(String(to))));
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.go) === to)));
+    };
+    const stop = () => {
+      clearInterval(timer);
+      timer = undefined;
+      play.textContent = step === LAST ? "Play again" : "Play";
+    };
+    const start = () => {
+      if (step === LAST) show(1);
+      play.textContent = "Pause";
+      timer = window.setInterval(() => {
+        show(step + 1);
+        if (step === LAST) stop();
+      }, 3800);
+    };
+
+    buttons.forEach((b) => b.addEventListener("click", () => { touched = true; show(Number(b.dataset.go)); stop(); }));
+    play.addEventListener("click", () => { touched = true; timer ? stop() : start(); });
+    play.hidden = false;
+    stop();
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      show(1);
+      play.textContent = "Play";
+      const seen = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        seen.disconnect();
+        if (!touched) start();
+      }, { threshold: 0.5 });
+      seen.observe(demo.querySelector(".stage")!);
+    }
+  }
+</script>
+
+<style>
+  .proposal {
+    --mint: #8ad8c2;
+    padding: clamp(5rem, 8vw, 8rem) 0;
+    overflow: clip;
+    color: #fffaf3;
+    background: radial-gradient(60rem 34rem at 50% 32%, #3b3157, transparent 70%), #1f1a2e;
+  }
+  .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem; }
+  h2 { font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.05; font-weight: 500; }
+  em { color: var(--mint); font-weight: 400; }
+  .lead { max-width: 42rem; margin-top: 1.25rem; font-size: 1.15rem; line-height: 1.6; color: #e5dfeb; }
+  .play { min-width: 7.5rem; padding: 0.7rem 1.25rem; border: 1px solid #ffffff4d; border-radius: 999px; font-weight: 600; cursor: pointer; }
+  .play:hover { background: #ffffff1a; }
+  button:focus-visible, a:focus-visible, pre:focus-visible { outline: 2px solid #ffb382; outline-offset: 4px; }
+  .stage { max-width: 52rem; margin: 1.5rem auto 1.75rem; }
+
+  .scope { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 0.9rem; font-weight: 600; color: #e5dfeb; }
+  .scope span:first-child { grid-column: span 3; color: var(--mint); }
+  ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+  ol li { display: flex; }
+  ol button { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding: 1.1rem 0 0.5rem; border-top: 2px solid #ffffff33; text-align: left; color: #cfc7dc; cursor: pointer; transition: color 0.3s ease, border-color 0.3s ease; }
+  ol button:hover { border-color: #ffffff99; }
+  ol button[aria-pressed="true"] { border-color: var(--mint); color: #fffaf3; }
+  ol strong { font: 500 1.4rem / 1.2 var(--font-kubmin-display); }
+  ol span { margin-top: 0.6rem; line-height: 1.55; }
+  .note { margin-top: 1.75rem; font-size: 0.85rem; line-height: 1.55; color: #cfc7dc; }
+
+  .channel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; margin-top: 4.5rem; padding-top: 3.5rem; border-top: 1px solid #ffffff33; }
+  h3 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); line-height: 1.15; font-weight: 500; }
+  .channel p { margin-top: 1rem; font-size: 1.05rem; line-height: 1.6; color: #e5dfeb; }
+  .channel li { margin-top: 1rem; line-height: 1.6; color: #e5dfeb; }
+  .channel li strong { color: #fffaf3; }
+  a { color: var(--mint); text-decoration: underline; text-underline-offset: 4px; }
+  figure { min-width: 0; border-radius: 1rem; overflow: hidden; background: #15111f; }
+  figcaption { padding: 1rem 1.4rem; font-size: 0.9rem; font-weight: 600; border-bottom: 1px solid #ffffff24; }
+  pre { padding: 1.4rem; overflow-x: auto; font: 0.85rem / 1.8 var(--font-kubmin-mono); color: #d7f3ea; }
+
+  .open { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.25rem 3rem; margin-top: 4rem; padding-top: 2.5rem; border-top: 1px solid #ffffff33; }
+  .open li { line-height: 1.6; color: #e5dfeb; }
+  .open li + li { margin-top: 1rem; }
+
+  @media (max-width: 60rem) {
+    .scope { display: none; }
+    ol { grid-template-columns: 1fr 1fr; }
+    .channel, .open { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 40rem) {
+    ol { grid-template-columns: 1fr; gap: 0.75rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ol button { transition: none; }
+  }
+</style>

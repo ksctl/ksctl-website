@@ -22,13 +22,13 @@ import KubminFAQ from "../../components/kubmin/FAQ.astro";
 import KubminCTA from "../../components/kubmin/CTA.astro";
 ---
 
-<Layout title={meta.title} description={meta.description} theme="kubmin" image="/kubmin/cover.webp">
+<Layout title={meta.title} description={meta.description} theme="kubmin" image="/images/og-kubmin.png">
   <AppHeader variant="light" />
   <main class="mb-0">
     <HeroKubmin />
+    <KubminDemo />
     <KubminProblem />
     <KubminReleaseSimulator />
-    <KubminDemo />
     <KubminFeatures />
     <KubminExplore />
     <KubminEnergy />

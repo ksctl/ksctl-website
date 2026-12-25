@@ -8,9 +8,6 @@ const headingParts = problemStatement.headingAccent
 const promptParts = problemStatement.promptAccent
   ? problemStatement.prompt.split(problemStatement.promptAccent)
   : [problemStatement.prompt];
-const problemGridClass = problemStatement.problems.length >= 4
-  ? "md:grid-cols-2 xl:grid-cols-4"
-  : "md:grid-cols-3";
 ---
 
 <section class="relative py-28 md:py-36 overflow-hidden" style="background: var(--color-kubmin-overlay);">
@@ -44,22 +41,11 @@ const problemGridClass = problemStatement.problems.length >= 4
       </div>
     </div>
 
-    <div class={`grid grid-cols-1 ${problemGridClass} gap-6 lg:gap-8`}>
-      {problemStatement.problems.map((p, i) => (
-        <article class="relative km-paper km-lift rounded-3xl p-8 md:p-10">
-          <div class="flex items-baseline justify-between mb-8">
-            <div class="km-display text-8xl leading-none font-light" style="color: var(--color-kubmin-primary-300); font-style: italic;">
-              0{i + 1}
-            </div>
-            <span class="km-mono text-xs tracking-[0.2em] uppercase" style="color: var(--color-kubmin-subtle-text)">
-              blind spot
-            </span>
-          </div>
-          <h3 class="text-2xl leading-snug font-medium mb-4" style="color: var(--color-kubmin-text)">
-            {p.title}
-          </h3>
-          <p class="leading-relaxed" style="color: var(--color-kubmin-subtle-text)">{p.body}</p>
-          <div class="mt-8 h-[2px] w-12" style="background: var(--color-kubmin-love)"></div>
+    <div class="border-b" style="border-color: var(--color-kubmin-border)">
+      {problemStatement.problems.map((p) => (
+        <article class="grid md:grid-cols-12 gap-x-10 gap-y-3 py-8 md:py-11 border-t" style="border-color: var(--color-kubmin-border)">
+          <h3 class="md:col-span-6 text-2xl md:text-4xl leading-tight font-medium" style="color: var(--color-kubmin-text)">{p.title}</h3>
+          <p class="md:col-span-6 max-w-xl text-base md:text-lg leading-relaxed" style="color: var(--color-kubmin-subtle-text)">{p.body}</p>
         </article>
       ))}
     </div>

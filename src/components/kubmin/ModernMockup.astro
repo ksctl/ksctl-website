@@ -2,6 +2,8 @@
 interface Props {
   imageSrc: string;
   imageAlt: string;
+  width: number;
+  height: number;
   loading?: 'lazy' | 'eager';
   className?: string;
   glowColor?: 'cost' | 'energy' | 'primary' | 'none';
@@ -11,6 +13,8 @@ interface Props {
 const {
   imageSrc,
   imageAlt,
+  width,
+  height,
   loading = 'lazy',
   className = '',
   glowColor = 'primary',
@@ -42,6 +46,8 @@ const glow = glowMap[glowColor];
     <img
       src={imageSrc}
       alt={imageAlt}
+      width={width}
+      height={height}
       loading={loading}
       decoding="async"
       class="w-full h-auto block"

@@ -1,0 +1,120 @@
+---
+// § drawn with the isometric-technical-drawing kernel: every point is projected from world units
+import { createIso, fit } from "@/lib/isometric.js";
+import { howItWorks } from "@/data/kubmin";
+
+const { scene } = howItWorks;
+
+const kubeconfig = { x: -120, y: 60, z: 0, w: 76, d: 76, h: 14, r: 5 };
+const cluster = { x: 0, y: 0, z: 0, w: 280, d: 190, h: 26, r: 7 };
+const stack = { x: 340, y: 30, z: 0, w: 130, d: 130, h: 26, r: 7 };
+const apps = [0, 1, 2, 3, 4, 5].map((i) => ({ x: 20 + (i % 3) * 40, y: 18 + Math.floor(i / 3) * 40, z: cluster.h, w: 30, d: 30, h: 24 }));
+// back to front, lettered like the list under the drawing
+const parts = [
+  { n: 1, x: 172, y: 18, z: cluster.h, w: 76, d: 72, h: 60, r: 6 },
+  { n: 2, x: 24, y: 118, z: cluster.h, w: 60, d: 50, h: 32, r: 5 },
+  { n: 3, x: 106, y: 118, z: cluster.h, w: 60, d: 50, h: 32, r: 5 },
+  { n: 4, x: 188, y: 118, z: cluster.h, w: 60, d: 50, h: 32, r: 5 },
+];
+const stores = [[374, 64], [436, 64], [374, 126], [436, 126]].map(([x, y]) => ({ x, y, z: stack.h, radius: 21, h: 34 }));
+
+const frame = fit([kubeconfig, cluster, stack, ...parts], { width: 760, pad: 16 });
+const k = createIso(frame);
+const faces = (f: any) => ["left", "right", "edges", "top"].map((role) => ({ role, d: f[role] }));
+const numberAt = (x: number, y: number, z: number) => k.onPlane("top", [x, y, z]);
+const title = (b: any) => k.onPlane("left", [b.x + 14, b.y + b.d, 8]);
+const vents = (b: any) =>
+  [0, 1, 2, 3, 4].map((i) => k.seg(k.iso(b.x + 10 + i * 6, b.y + b.d, b.z + 9), k.iso(b.x + 10 + i * 6, b.y + b.d, b.z + 21))).join("");
+const rings = (s: any) => k.ring("z", [s.x, s.y, s.z + s.h], s.radius - 5);
+// a key, lying on the kubeconfig tile
+const key =
+  k.ring("z", [-98, 112, 14], 9) + k.ring("z", [-98, 112, 14], 3) +
+  k.seg(k.iso(-89, 112, 14), k.iso(-56, 112, 14)) + k.seg(k.iso(-62, 112, 14), k.iso(-62, 121, 14)) + k.seg(k.iso(-71, 112, 14), k.iso(-71, 119, 14));
+---
+
+<svg class="setup" id="km-setup" viewBox={`0 0 ${frame.width} ${frame.height}`} role="img" aria-label={scene.label}>
+  <g class="outside">
+    {faces(k.slab(kubeconfig)).map((f) => <path class={f.role} d={f.d} />)}
+    <path class="etch" d={key} />
+    <g transform={numberAt(-82, 82, 14)}><text class="number" y="7">F</text></g>
+  </g>
+
+  <path class="track" d={k.quad(cluster.w, 88, stack.x - cluster.w, 14, 0)} />
+  {[0, 1, 2, 3].map((i) => <path class="packet" d={k.quad(cluster.w + 6 + i * 14, 93, 8, 4, 0)} style={`--i: ${i}`} />)}
+
+  <g>
+    {faces(k.slab(cluster)).map((f) => <path class={f.role} d={f.d} />)}
+    <text class="title" transform={title(cluster)}>{scene.cluster}</text>
+    {apps.map((a) => faces(k.slab(a)).map((f) => <path class={f.role} d={f.d} />))}
+    {parts.map((p) => (
+      <g class="part" style={`--i: ${p.n - 1}`}>
+        {faces(k.slab(p)).map((f) => <path class={f.role} d={f.d} />)}
+        <path class="etch" d={vents(p)} />
+        <g transform={numberAt(p.x + p.w / 2, p.y + p.d / 2, p.z + p.h)}><text class="number" y="7">{"ABCD"[p.n - 1]}</text></g>
+      </g>
+    ))}
+  </g>
+
+  <g>
+    {faces(k.slab(stack)).map((f) => <path class={f.role} d={f.d} />)}
+    <text class="title" transform={title(stack)}>{scene.stack}</text>
+    {stores.map((s, i) => (
+      <g class="part is-store" style={`--i: ${4 + i * 0.4}`}>
+        {faces(k.cylinder(s)).map((f) => <path class={f.role} d={f.d} />)}
+        <path class="etch" d={rings(s)} />
+        <g transform={numberAt(s.x, s.y, s.z + s.h)}><text class="number" y="7">E</text></g>
+      </g>
+    ))}
+  </g>
+</svg>
+
+<script>
+  const scene = document.getElementById("km-setup");
+  if (scene && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    scene.classList.add("is-waiting");
+    const seen = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      scene.classList.replace("is-waiting", "is-playing");
+    }, { threshold: 0.4 });
+    seen.observe(scene);
+  }
+</script>
+
+<style>
+  .setup {
+    --top: #fffaf3;
+    --left: #e9dfe6;
+    --right: #d6cad8;
+    --edge: #857a9e;
+    --etch: #b0a5bf;
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  path { stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .top { fill: var(--top); stroke: var(--edge); }
+  .left { fill: var(--left); }
+  .right { fill: var(--right); }
+  .edges { fill: none; stroke: var(--edge); }
+  .etch { fill: none; stroke: var(--etch); }
+  .title { fill: var(--color-kubmin-text); font: 600 16px var(--font-kubmin-body); }
+  .number { fill: #2b2440; font: 700 21px var(--font-kubmin-body); text-anchor: middle; }
+
+  /* green is what Kubmin brings; lilac can be yours already */
+  .part { --top: #bfe3da; --left: #8cc4b9; --right: #64a29a; --edge: #1f6f6d; --etch: #1f6f6d; }
+  .is-store { --top: #e0d3ee; --left: #c3b0d8; --right: #a792c0; --edge: #635279; --etch: #8a76a5; }
+  .outside .top { stroke-dasharray: 4 4; }
+  .track { fill: #e3d8dd; stroke: #b0a5bf; }
+  .packet { fill: #1f7a78; }
+
+  .is-waiting .part { opacity: 0; }
+  .is-playing .part { animation: part-land 0.5s cubic-bezier(.2,.8,.2,1) calc(var(--i) * 0.4s) backwards; }
+  .is-playing .packet { animation: packet-run 1s linear calc(2.4s + var(--i) * 0.12s) 2; }
+  @keyframes part-land {
+    from { opacity: 0; transform: translateY(-90px); }
+    45% { opacity: 1; }
+  }
+  @keyframes packet-run { 50% { opacity: 0.15; } }
+</style>
