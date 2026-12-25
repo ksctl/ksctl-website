@@ -1,222 +1,28 @@
 ---
 import Container from "../shared/Container.astro";
+import { teamMembers } from "@/data/home";
 ---
 
-<div class="relative py-24 overflow-hidden bg-gradient-to-b from-gray-50/50 to-white dark:from-gray-900/50 dark:to-gray-800">
-  <!-- Background gradient blobs -->
-  <div
-    aria-hidden="true"
-    class="absolute inset-0 h-max w-full m-auto grid grid-cols-3 -space-x-52 opacity-30 dark:opacity-20"
-  >
-    <div
-      class="blur-[120px] h-64 bg-gradient-to-br from-ksctl-primary to-green-400 animate-blob-slow dark:from-ksctl-primary/70 dark:to-green-700/70"
-    >
-    </div>
-    <div
-      class="blur-[120px] h-40 bg-gradient-to-r from-cyan-400 to-sky-300 animate-blob-slow-delay dark:from-cyan-700/50 dark:to-sky-700/50"
-    >
-    </div>
-    <div
-      class="blur-[120px] h-56 bg-gradient-to-tr from-purple-400 to-indigo-300 animate-blob-slow-delay-more dark:from-purple-700/50 dark:to-indigo-700/50"
-    >
-    </div>
-  </div>
-  
-  <!-- Background grid pattern -->
-  <div class="absolute inset-0 w-full h-full bg-grid-pattern opacity-[0.03] dark:opacity-[0.02]"></div>
-  
-  <!-- Top line decoration -->
-  <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-ksctl-primary/30 to-transparent"></div>
+<section class="py-20">
   <Container>
-    <div class="relative z-10">
-      <!-- Contributors circle with animation -->
-      <div class="flex items-center justify-center -space-x-3 animate-float-slow">
-        <!-- <div class="h-14 w-14 rounded-full ring-4 ring-white dark:ring-gray-800 bg-gradient-to-br from-ksctl-primary/90 to-teal-500/90 flex items-center justify-center text-white font-bold text-lg shadow-xl"> -->
-        <!--   <span>10+</span> -->
-        <!-- </div> -->
-        <img
-          loading="lazy"
-          width="200"
-          height="200"
-          src="https://avatars.githubusercontent.com/u/8190114"
-          alt="contributor photo"
-          class="h-14 w-14 rounded-full object-cover border-4 border-white dark:border-gray-800 shadow-lg"
-        />
-        <img
-          loading="lazy"
-          width="200"
-          height="200"
-          src="https://avatars.githubusercontent.com/u/65275144"
-          alt="contributor photo"
-          class="z-10 h-16 w-16 rounded-full object-cover border-4 border-white dark:border-gray-800 shadow-lg"
-        />
-      </div>
-
-      <!-- GitHub stars badge -->
-      <!-- <div class="mt-4 flex justify-center"> -->
-      <!--   <div class="flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 rounded-full border border-gray-200 dark:border-gray-700"> -->
-      <!--     <svg class="h-4 w-4 text-amber-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"> -->
-      <!--       <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /> -->
-      <!--     </svg> -->
-      <!--     <span class="text-xs font-medium text-gray-800 dark:text-gray-200">600+ GitHub Stars</span> -->
-      <!--   </div> -->
-      <!-- </div> -->
-
-      <div class="mt-12 m-auto space-y-8 md:w-9/12 lg:w-8/12">
-        <h2
-          class="text-center text-4xl font-bold text-global-foreground md:text-5xl xl:text-6xl tracking-tight"
-        >
-          Join the <span class="text-ksctl-primary animate-pulse-slow">Community</span>
-        </h2>
-        <p class="text-center text-xl text-global-foreground/70 max-w-3xl mx-auto">
-          Connect with developers building sustainable, cost-efficient deployments
-        </p>
-        
-        <div class="flex flex-wrap justify-center gap-6 pt-8">
-          <a
-            href="#products"
-            class="relative flex h-16 px-10 items-center justify-center rounded-xl bg-ksctl-primary text-[var(--color-ksctl-primary-foreground)] font-medium shadow-lg shadow-ksctl-primary/20 transition-all hover:shadow-xl hover:shadow-ksctl-primary/30 hover:-translate-y-1 active:translate-y-0 sm:w-max btn-hover-effect"
-          >
-            <span class="flex items-center text-lg">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-              </svg>
-              Explore Products
-            </span>
-          </a>
-          <a
-            href="https://discord.ksctl.com"
-            class="relative flex h-16 px-10 items-center justify-center rounded-xl border-2 border-ksctl-border bg-ksctl-card text-ksctl-card-foreground font-medium shadow-sm hover:border-ksctl-primary hover:shadow hover:shadow-ksctl-primary/10 hover:-translate-y-1 active:translate-y-0 transition-all sm:w-max"
-          >
-            <span class="flex items-center text-lg">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-ksctl-primary dark:text-ksctl-primary" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>
-              </svg>
-              Join Discord
-            </span>
-          </a>
+    <div class="grid md:grid-cols-2 gap-10">
+      <div>
+        <h2 class="text-3xl font-semibold mb-6">The people behind ksctl</h2>
+        <div class="flex flex-wrap gap-6">
+          {teamMembers.members.map(member => (
+            <a href={member.github} class="inline-flex gap-3 items-center hover:underline underline-offset-4">
+              <img src={member.avatar} width="48" height="48" class="rounded-full" loading="lazy" alt="" />
+              {member.name} ↗
+            </a>
+          ))}
         </div>
-        
-        <!-- Newsletter signup -->
-        <!-- <div class="mt-10 max-w-xl mx-auto px-4"> -->
-        <!--   <div class="p-0.5 rounded-xl bg-gradient-to-r from-ksctl-primary to-green-500 dark:from-ksctl-primary/80 dark:to-green-500/80"> -->
-        <!--     <div class="bg-white dark:bg-gray-800 rounded-lg px-4 py-3"> -->
-        <!--       <div class="flex flex-col sm:flex-row gap-2"> -->
-        <!--         <input type="email" placeholder="Enter your email" class="flex-grow px-4 py-2 bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-ksctl-primary/50"  disabled="true" /> -->
-        <!--         <button class="px-5 py-2 bg-gradient-to-r from-ksctl-primary to-green-500 text-white font-medium rounded-lg shadow-sm shadow-ksctl-primary/20 hover:shadow-md hover:shadow-ksctl-primary/30 transition-all" disabled="true"> -->
-        <!--           Get Updates -->
-        <!--         </button> -->
-        <!--       </div> -->
-        <!--     </div> -->
-        <!--   </div> -->
-        <!-- </div> -->
+        <a href="/aboutus" class="inline-block mt-6 font-semibold hover:underline">About us →</a>
+      </div>
+      <div>
+        <h2 class="text-3xl font-semibold mb-6">Join the community</h2>
+        <p class="max-w-md">How do you measure efficiency in your workloads? Share what you’re trying or ask the team a question.</p>
+        <a href="https://discord.ksctl.com" class="inline-block mt-6 font-semibold hover:underline">Join Discord ↗</a>
       </div>
     </div>
   </Container>
-</div>
-
-<style>
-.bg-grid-pattern {
-  background-image:
-    radial-gradient(circle, rgba(63, 103, 102, 0.3) 1px, transparent 1px);
-  background-size: 30px 30px;
-}
-
-@keyframes blob-slow {
-  0% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  33% {
-    transform: translate(30px, -30px) scale(1.1);
-  }
-  66% {
-    transform: translate(-20px, 20px) scale(0.9);
-  }
-  100% {
-    transform: translate(0px, 0px) scale(1);
-  }
-}
-
-@keyframes blob-slow-delay {
-  0% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  33% {
-    transform: translate(-30px, 30px) scale(1.1);
-  }
-  66% {
-    transform: translate(20px, -20px) scale(0.9);
-  }
-  100% {
-    transform: translate(0px, 0px) scale(1);
-  }
-}
-
-@keyframes blob-slow-delay-more {
-  0% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  33% {
-    transform: translate(20px, 20px) scale(1.05);
-  }
-  66% {
-    transform: translate(-15px, -25px) scale(0.95);
-  }
-  100% {
-    transform: translate(0px, 0px) scale(1);
-  }
-}
-
-@keyframes float-duration {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-
-@keyframes pulse-duration {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-
-.animate-blob-slow {
-  animation: blob-slow 10s infinite;
-}
-
-.animate-blob-slow-delay {
-  animation: blob-slow-delay 10s infinite;
-  animation-delay: 3s;
-}
-
-.animate-blob-slow-delay-more {
-  animation: blob-slow-delay-more 14s infinite;
-  animation-delay: 2s;
-}
-
-.animate-float-slow {
-  animation: float-duration 6s ease-in-out infinite;
-}
-
-.animate-pulse-slow {
-  animation: pulse-duration 3s ease-in-out infinite;
-}
-
-.btn-hover-effect::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.2),
-    transparent
-  );
-  transition: left 0.7s;
-  border-radius: 0.75rem;
-}
-
-.btn-hover-effect:hover::before {
-  left: 100%;
-}
-</style>
+</section>

@@ -3,21 +3,21 @@
 // ============================================================
 
 import { teamMembers as aboutTeamMembers } from "./about";
-import { hero as kliHero, features as kliFeatures } from "./kli";
-import { hero as kubminHero, coreFeatures as kubminFeatures, meta as kubminMeta } from "./kubmin";
+import { hero as kliHero } from "./kli";
+import { hero as kubminHero } from "./kubmin";
 
 export const teamMembers = aboutTeamMembers;
 
 export const meta = {
-  title: "ksctl - Efficient and Sustainable Cloud Tooling",
+  title: "ksctl — Workload efficiency",
 };
 
 export const hero = {
-  badge: "Building the future of efficient solutions",
-  headline: "Fast and Efficient Computing",
-  subheadline: "We build tools that help teams deploy and manage cloud workloads with minimal environmental impact and maximum efficiency.",
-  primaryCta: { text: "Explore Products", href: "#products" },
-  secondaryCta: { text: "About Our Mission", href: "#mission" },
+  headline: "Run workloads",
+  emphasis: "with less waste.",
+  subheadline: "See how each release changes what your workloads cost, how much energy they use and what they emit.",
+  primaryCta: { text: "Explore products", href: "#products" },
+  secondaryCta: { text: "Our mission", href: "#mission" },
 };
 
 export const missionVision = {
@@ -55,35 +55,29 @@ export const coreValues = {
     {
       icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>`,
       title: "Simplicity",
-      description: "Powerful doesn't mean complicated. We abstract complexity while maintaining full control, making Kubernetes accessible to everyone."
+      description: "Teams should be able to see what a workload consumes and decide what to change without digging through infrastructure metrics."
     }
   ]
 };
 
 export const products = {
   heading: "Our Products",
-  subheading: "Purpose-built tools for sustainable and efficient Kubernetes infrastructure",
   items: [
-    {
-      name: kliHero.productName,
-      logo: kliHero.logo,
-      tagline: kliHero.tagline,
-      description: kliHero.description,
-      features: kliFeatures.items.map(item => item.title),
-      ctaText: `Explore ${kliHero.productName}`,
-      ctaLink: "/product/kli",
-      badge: "Archived",
-      available: true
-    },
     {
       name: kubminHero.productName,
       logo: kubminHero.logo,
-      tagline: kubminHero.headline,
-      description: kubminMeta.description,
-      features: kubminFeatures.features.map(item => item.title),
-      ctaText: `Explore ${kubminHero.productName}`,
+      description: "Compare Kubernetes releases to see which image version increased estimated costs, energy use per request or carbon emissions.",
+      ctaText: "Explore Kubmin",
       ctaLink: "/product/kubmin",
-      available: true
+      archived: false
+    },
+    {
+      name: kliHero.productName,
+      logo: kliHero.logo,
+      description: "Our original CLI for provisioning Kubernetes clusters across clouds. The source and documentation remain available.",
+      ctaText: "View the archive",
+      ctaLink: "/product/kli",
+      archived: true
     }
   ]
 };

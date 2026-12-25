@@ -1,7 +1,8 @@
 ---
+const companyDescription = "ksctl builds tools that help teams understand and reduce the cost, energy use and carbon emissions of their workloads.";
 const {
   title = "ksctl - Strive towards Fast, Efficient and Sustainable Computing",
-  description = "ksctl is a cloud-agnostic Kubernetes management platform for fast, efficient and sustainable cluster deployment across AWS, Azure, GCP and on-prem.",
+  description = companyDescription,
   theme = "default",
   image = "/ksctl-logo.svg",
 } = Astro.props;
@@ -16,7 +17,7 @@ const orgJsonLd = {
   name: "ksctl",
   url: "https://ksctl.com",
   logo: "https://ksctl.com/ksctl-logo.svg",
-  description: "Cloud-agnostic Kubernetes management for sustainable, cost-efficient cluster deployment.",
+  description: companyDescription,
   sameAs: [
     "https://github.com/ksctl",
     "https://twitter.com/ksctl_org",
@@ -32,6 +33,7 @@ const orgJsonLd = {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="generator" content={Astro.generator} />
 
     <!-- Primary Meta Tags -->

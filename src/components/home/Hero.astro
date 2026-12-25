@@ -1,151 +1,77 @@
 ---
 import Container from "../shared/Container.astro";
 import { hero } from "@/data/home";
-import { Icon } from "astro-icon/components";
 ---
 
-<div class="relative overflow-hidden z-0 min-h-screen flex flex-col" id="home">
-  <!-- Light: radial spotlight — white center, emerald edges -->
-  <div class="absolute inset-0 z-0 pointer-events-none dark:hidden" style="background: radial-gradient(125% 125% at 50% 10%, var(--color-global-background) 40%, var(--ksctl-hero-glow) 100%);"></div>
-
-  <!-- Dark: radial glow accent -->
-  <div class="absolute inset-0 pointer-events-none hidden dark:block bg-[radial-gradient(circle_560px_at_50%_200px,var(--ksctl-hero-glow),transparent)]"></div>
-
-  <!-- Main content — grows to fill space, centers vertically -->
-  <div class="relative z-10 flex-1 flex items-center">
-    <Container>
-    <div class="w-full pt-32 md:pt-44 pb-8">
-      <div class="max-w-4xl mx-auto text-center">
-        <!-- Badge -->
-        <div class="hero-stagger hero-stagger-1 inline-flex items-center gap-2 rounded-full bg-ksctl-card dark:bg-white/[0.06] backdrop-blur-sm px-4 py-2 text-sm font-medium text-global-foreground dark:text-ksctl-primary mb-8 border border-ksctl-border dark:border-ksctl-primary/10 shadow-sm">
-          <div class="flex items-center justify-center w-5 h-5 rounded-full bg-ksctl-primary/15 dark:bg-ksctl-primary">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-ksctl-primary dark:text-primary-foreground" viewBox="0 0 20 20" fill="currentColor">
-              <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/>
-            </svg>
-          </div>
-          <span>{hero.badge}</span>
-        </div>
-
-        <!-- Main Heading -->
-        <h1 class="hero-stagger hero-stagger-2 text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.08] mb-8">
-          <span class="hero-headline-text">
-            {hero.headline}
-          </span>
-        </h1>
-
-        <!-- Subtitle -->
-        <p class="hero-stagger hero-stagger-3 mt-6 text-lg md:text-xl leading-relaxed max-w-2xl mx-auto hero-sub-text">
-          {hero.subheadline}
-        </p>
-
-        <!-- CTA -->
-        <div class="hero-stagger hero-stagger-4 mt-12 flex flex-wrap items-center justify-center gap-4">
-          <a
-            href={hero.primaryCta.href}
-            class="group flex items-center justify-center h-13 px-8 rounded-xl bg-ksctl-primary text-[var(--color-ksctl-primary-foreground)] font-medium shadow-md shadow-ksctl-primary/20 transition-all duration-300 hover:shadow-lg hover:shadow-ksctl-primary/30 hover:-translate-y-0.5 active:translate-y-0"
-          >
-            <span class="flex items-center gap-2">
-              Let's explore
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-              </svg>
-            </span>
-          </a>
+<section id="home">
+  <Container>
+    <div class="intro">
+      <div>
+        <p class="name"><strong>ksctl</strong> pronounced KAS-tuhl</p>
+        <h1>{hero.headline} <em>{hero.emphasis}</em></h1>
+        <p class="description">{hero.subheadline}</p>
+        <div class="actions">
+          <a href={hero.primaryCta.href}>{hero.primaryCta.text} <span aria-hidden="true">↓</span></a>
+          <a href={hero.secondaryCta.href}>{hero.secondaryCta.text}</a>
         </div>
       </div>
+      <svg class="ribbon" viewBox="0 0 430 480" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        {Array.from({ length: 21 }, (_, i) => (
+          <path d={`M${365 + i*1.5} ${8 + i*4} C310 ${127 + i*3} 45 ${75 + i*4} 45 ${182 + i*3} M390 ${257 + i*3} C390 ${290 + i*3} ${74 + i*2} ${220 + i*5} 98 472`} />
+        ))}
+        <path fill="var(--paper)" stroke="none" d="M45 182 C45 275 390 170 390 257 V317 C390 230 45 335 45 242Z" />
+        {Array.from({ length: 21 }, (_, i) => (
+          <path transform={`translate(0 ${i*3})`} d="M45 182 C45 275 390 170 390 257" />
+        ))}
+      </svg>
     </div>
-    </Container>
-  </div>
-
-  <!-- Hero bottom strip — pushes to bottom via mt-auto -->
-  <div class="hero-stagger hero-stagger-5 relative z-10 mt-auto pb-8 pt-6">
-    <div class="max-w-5xl mx-auto px-6 flex flex-col items-center gap-5">
-
-      <!-- Label -->
-      <p class="text-xs font-medium tracking-widest uppercase text-global-foreground/50 dark:text-white/40">Works across major cloud providers</p>
-
-      <!-- Cloud provider logos — all inline SVG, uniform h-5 -->
-      <div class="flex flex-wrap items-center justify-center gap-8 md:gap-12">
-        <!-- AWS -->
-        <Icon name="fa6-brands:aws" class="h-5 w-auto opacity-50 dark:opacity-30 dark:invert" aria-label="AWS" />
-        <!-- Azure -->
-        <Icon name="simple-icons:microsoftazure" class="h-5 w-auto opacity-50 dark:opacity-30 dark:invert" aria-label="Azure" />
-        <!-- GCP -->
-        <Icon name="simple-icons:googlecloud" class="h-5 w-auto opacity-50 dark:opacity-30 dark:invert" aria-label="Google Cloud" />
-      </div>
-
-      <!-- Feature trait pills — 2 col on mobile, 4 on md+ -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-3">
-        <span class="flex items-center gap-1.5 text-xs font-medium text-global-foreground/60 dark:text-white/50">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-ksctl-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/>
-          </svg>
-          Sustainable
-        </span>
-        <span class="flex items-center gap-1.5 text-xs font-medium text-global-foreground/60 dark:text-white/50">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-ksctl-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
-          </svg>
-          Energy Efficient
-        </span>
-        <span class="flex items-center gap-1.5 text-xs font-medium text-global-foreground/60 dark:text-white/50">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-ksctl-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
-          </svg>
-          Cloud Agnostic
-        </span>
-        <span class="flex items-center gap-1.5 text-xs font-medium text-global-foreground/60 dark:text-white/50">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-ksctl-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-          Any Workload
-        </span>
-      </div>
-
-    </div>
-  </div>
-</div>
+  </Container>
+</section>
 
 <style>
-.hero-headline-text {
-  color: var(--color-global-foreground);
-}
-.dark .hero-headline-text {
-  background: linear-gradient(to right, var(--color-ksctl-foreground), var(--color-ksctl-primary), var(--color-ksctl-foreground));
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: gradient-shift 8s ease-in-out infinite;
-}
-
-.hero-sub-text {
-  color: var(--color-global-foreground);
-}
-.dark .hero-sub-text {
-  color: var(--color-ksctl-muted-foreground);
-}
-
-.hero-stagger {
-  opacity: 0;
-  transform: translateY(16px);
-  animation: heroFadeUp 0.7s ease-out forwards;
-}
-.hero-stagger-1 { animation-delay: 0.1s; }
-.hero-stagger-2 { animation-delay: 0.25s; }
-.hero-stagger-3 { animation-delay: 0.4s; }
-.hero-stagger-4 { animation-delay: 0.55s; }
-.hero-stagger-5 { animation-delay: 0.7s; }
-
-@keyframes heroFadeUp {
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  #home {
+    --paper: #f7f5eb;
+    --ink: #102f28;
+    --accent: #006e56;
+    color: var(--ink);
+    background: var(--paper);
+    border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
   }
-}
-
-@keyframes gradient-shift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
+  :global(.dark) #home {
+    --paper: #0b241f;
+    --ink: #f7f5eb;
+    --accent: #a9ebbd;
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: 60% 40%;
+    align-items: center;
+    padding: clamp(9rem, 14vw, 13rem) 0 clamp(5rem, 8vw, 9rem);
+  }
+  .name { display: flex; align-items: center; gap: .9rem; font: .875rem monospace; }
+  strong { font: bold 1.6rem 'DM Sans', sans-serif; letter-spacing: -.06em; }
+  h1 {
+    margin: 2rem 0 1.6rem;
+    font-size: min(7.35vw, 6.2rem);
+    line-height: 1.03;
+    letter-spacing: -.026em;
+    word-spacing: .035em;
+    font-weight: 600;
+  }
+  em { display: block; color: var(--accent); font-family: Georgia, serif; font-weight: 400; letter-spacing: -.055em; }
+  .description { max-width: 29rem; font-size: clamp(1rem, 1.45vw, 1.25rem); line-height: 1.6; }
+  .actions { margin-top: 2rem; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; font-weight: 600; }
+  a { padding-block: .85rem; text-underline-offset: .32rem; }
+  a:first-child { background: var(--ink); color: var(--paper); padding-inline: 1.35rem; border-radius: .35rem; }
+  a:first-child:hover { background: var(--accent); }
+  a:last-child:hover { text-decoration: underline; }
+  span { margin-left: .6rem; }
+  .ribbon { width: 100%; color: var(--accent); }
+  @media (max-width: 48rem) {
+    .intro { grid-template-columns: 100%; padding: 8rem 0 2rem; }
+    h1 { font-size: 12.3vw; margin-top: 1.5rem; }
+    .ribbon { width: min(60%, 17rem); margin: 2rem auto 0; }
+    .actions { font-size: .875rem; gap: 1rem; }
+    a:first-child { padding-inline: .85rem; }
+  }
 </style>
