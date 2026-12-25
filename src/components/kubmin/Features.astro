@@ -10,6 +10,13 @@ const accents = [
   "var(--color-kubmin-cost)",
   "var(--color-kubmin-primary-700)",
 ];
+const textAccents = [
+  "var(--color-kubmin-iris-text)",
+  "var(--color-kubmin-energy-text)",
+  "var(--color-kubmin-efficiency)",
+  "var(--color-kubmin-cost-text)",
+  "var(--color-kubmin-primary-700)",
+];
 
 const features = coreFeatures.features;
 const headingParts = coreFeatures.headingAccent
@@ -52,7 +59,7 @@ const headingParts = coreFeatures.headingAccent
           class="group flex items-baseline gap-4 md:gap-6 py-4 md:py-5 border-b"
           style="border-color: var(--color-kubmin-border)"
         >
-          <span class="km-mono text-xs shrink-0" style={`color: ${accents[i % accents.length]}`}>ch. {f.chapter}</span>
+          <span class="km-mono text-xs shrink-0" style={`color: ${textAccents[i % textAccents.length]}`}>ch. {f.chapter}</span>
           <span class="km-display text-lg md:text-2xl font-medium leading-snug transition-colors group-hover:[color:var(--color-kubmin-primary-700)]" style="color: var(--color-kubmin-text)">
             {f.title}
           </span>
@@ -66,6 +73,7 @@ const headingParts = coreFeatures.headingAccent
     <div class="space-y-24 md:space-y-36">
       {features.map((f, i) => {
         const accent = accents[i % accents.length];
+        const textAccent = textAccents[i % textAccents.length];
         const flip = i % 2 === 1;
         return (
           <article
@@ -73,7 +81,7 @@ const headingParts = coreFeatures.headingAccent
             class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center scroll-mt-28"
           >
             <div class={`lg:col-span-5 min-w-0 ${flip ? "lg:order-2 lg:col-start-8" : ""}`}>
-              <span class="km-eyebrow" style={`color: ${accent}`}>ch. {f.chapter} · {f.tag}</span>
+              <span class="km-eyebrow" style={`color: ${textAccent}`}>ch. {f.chapter} · {f.tag}</span>
               <h3 class="mt-5 text-3xl md:text-4xl font-medium leading-tight" style="color: var(--color-kubmin-text)">
                 {f.title}
               </h3>
@@ -81,7 +89,7 @@ const headingParts = coreFeatures.headingAccent
                 {f.body}
               </p>
               <div class="mt-7 flex flex-wrap items-center gap-3">
-                <span class="km-chip" style={`border-color: color-mix(in srgb, ${accent} 45%, transparent); color: ${accent};`}>
+                <span class="km-chip" style={`border-color: color-mix(in srgb, ${accent} 45%, transparent); color: ${textAccent};`}>
                   <span class="km-dot" style={`background: ${accent}`}></span>
                   {f.metric}
                 </span>

@@ -10,14 +10,19 @@ export const meta = {
     "An open call to cloud providers to expose real energy measurements to virtual machines. Replace estimates with real measurements. Make sustainability measurable.",
 };
 
+export const signAction = {
+  text: "Sign the manifesto",
+  href: "https://github.com/ksctl/vrapl/discussions/6",
+};
+
 // ---- HERO ----
 export const hero = {
   label: "An Open Letter",
   headlines: [
-    "The hardware measures it",
-    "The hypervisor has it",
+    "The hardware measures it.",
+    "The hypervisor has it.",
   ],
-  headlineAccent: "Your VM doesn't",
+  headlineAccent: "Your VM doesn't.",
   subheadline:
     "An open call to every cloud provider: let tenants see exactly how much energy their VMs consume in real time. Once that data exists, tools like Kepler can break it down to every container and process.",
 };

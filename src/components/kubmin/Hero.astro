@@ -60,6 +60,15 @@ const punchlineParts = hero.punchlineAccent
             {hero.explain}
           </p>
 
+          <dl class="km-stagger km-stagger-3 mt-6 max-w-xl space-y-1.5 text-sm leading-relaxed" style="color: var(--color-kubmin-subtle-text)">
+            {hero.terms.map(({ term, meaning }) => (
+              <div class="flex gap-3">
+                <dt class="km-mono w-14 shrink-0 font-medium" style="color: var(--color-kubmin-text)">{term}</dt>
+                <dd>{meaning}</dd>
+              </div>
+            ))}
+          </dl>
+
           <div class="km-stagger km-stagger-4 mt-10 flex flex-wrap items-center gap-4">
             <a href={hero.cta.href} target="_blank" rel="noopener noreferrer" class="km-btn km-btn-primary">
               {hero.cta.text}
@@ -98,12 +107,12 @@ const punchlineParts = hero.punchlineAccent
             }`}
             x-init="run()"
           >
-            <div class="flex items-center justify-between gap-4 px-6 py-4" style="background: var(--color-kubmin-overlay); border-bottom: 1px solid var(--color-kubmin-border);">
-              <span class="km-mono text-xs uppercase tracking-[0.22em] inline-flex items-center gap-2" style="color: var(--color-kubmin-subtle-text)">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-6 py-4" style="background: var(--color-kubmin-overlay); border-bottom: 1px solid var(--color-kubmin-border);">
+              <span class="km-mono text-xs uppercase tracking-[0.12em] whitespace-nowrap inline-flex items-center gap-2" style="color: var(--color-kubmin-subtle-text)">
                 <span class="km-dot" style="background: var(--color-kubmin-cost)"></span>
                 {hero.releaseReport.label}
               </span>
-              <span class="km-mono text-xs truncate" style="color: var(--color-kubmin-subtle-text)">{hero.releaseReport.release}</span>
+              <span class="km-mono text-xs whitespace-nowrap" style="color: var(--color-kubmin-subtle-text)">{hero.releaseReport.release}</span>
             </div>
             <div class="px-6 py-4">
               {hero.releaseReport.rows.map((row, i) => (

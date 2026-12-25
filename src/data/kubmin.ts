@@ -39,6 +39,11 @@ export const hero = {
   punchlineAccent: "Kubmin shows you after it runs.",
   explain:
     "Within hours, Kubmin compares estimated workload cost, CPU, and memory by image version, alongside energy, SCI, and SEI per request, job, or transaction. Then it ranks fixes by estimated impact.",
+  terms: [
+    { term: "SCI", meaning: "Software Carbon Intensity: carbon per unit of work" },
+    { term: "SEI", meaning: "Software Energy Intensity: energy per unit of work" },
+    { term: "Kepler", meaning: "the CNCF project that attributes energy to each container" },
+  ],
   cta: { text: "Start Free", href: links.app },
   secondaryCta: { text: "See the Redis comparison", href: "#demo" },
   logo: images.logo,
@@ -137,9 +142,9 @@ export const productDemo = {
       detail: "(243m vs 149m)",
     },
     {
-      value: "33%",
+      value: "31%",
       label: "more energy — 8.4.0 vs 8.6.1",
-      detail: "(0.0085 vs 0.0064 kWh)",
+      detail: "(0.00845 vs 0.00645 kWh)",
     },
     {
       value: "$81",
@@ -153,7 +158,7 @@ export const productDemo = {
     }
   ],
   insight:
-    "CPU alone misses the tradeoff. Redis 8.4.0 recorded the highest P95 CPU at 243m yet the lowest median cost estimate at $0.0297/hr. Redis 8.2.1 recorded 149m CPU but $0.0389/hr. Kubmin puts cost estimates, energy, and efficiency side by side.",
+    "CPU alone misses the tradeoff. Redis 8.4.0 recorded the highest P95 CPU at 243m yet the lowest median cost estimate at $0.0297/hr. Redis 8.2.1 recorded 149m CPU but $0.0388/hr. Kubmin puts cost estimates, energy, and efficiency side by side.",
   caption:
     "One reproducible workload. The same release-level view for every version you track.",
   cta: { text: "Try It On Your Workloads", href: links.app },

@@ -22,9 +22,14 @@ html {
   --color-kubmin-cost:       #ea9d34; /* gold   — money */
   --color-kubmin-energy:     #56949f; /* foam   — energy */
   --color-kubmin-efficiency: #286983; /* pine   — efficiency */
-  --color-kubmin-love:       #b4637a; /* rose   — alarm/regression */
+  --color-kubmin-love:       #9b5569; /* rose   — alarm/regression */
   --color-kubmin-rose:       #d7827e; /* light rose */
   --color-kubmin-iris:       #907aa9;
+
+  /* darker accents for small text: 4.5:1+ on base, surface and overlay */
+  --color-kubmin-cost-text:   #915e11;
+  --color-kubmin-energy-text: #417079;
+  --color-kubmin-iris-text:   #736287;
 
   /* ---- neutrals (mauve text on cream) ---- */
   --color-kubmin-base:       #faf4ed; /* page bg */
@@ -34,7 +39,7 @@ html {
   --color-kubmin-subtle:     #dfdad9;
   --color-kubmin-border:     #cecacd;
   --color-kubmin-text:       #575279;
-  --color-kubmin-subtle-text:#797593;
+  --color-kubmin-subtle-text:#67637d; /* 4.5:1+ on base, surface, overlay and muted */
 
   /* aliases kept only for the shared AppFooter kubmin variant */
   --color-kubmin-neutral-50:     var(--color-kubmin-base);

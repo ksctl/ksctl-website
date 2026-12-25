@@ -110,7 +110,7 @@ const accentVar = (k: typeof accents[number]) => ({
             </div>
             <div
               class="km-mono font-medium tabular-nums leading-none mb-5"
-              style={`color: ${accentVar(k)}; font-size: clamp(1.75rem, 3.2vw, 2.6rem);`}
+              style={`color: ${k === "cost" ? "var(--color-kubmin-amber-700)" : accentVar(k)}; font-size: clamp(1.75rem, 3.2vw, 2.6rem);`}
               x-text="displayValue"
             >
               {stat.value}

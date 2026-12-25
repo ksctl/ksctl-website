@@ -29,7 +29,7 @@ import { pricing } from "@/data/kubmin";
         >
           {tier.popular && (
             <div class="absolute -top-3 left-1/2 -translate-x-1/2">
-              <span class="km-mono text-xs uppercase tracking-[0.22em] px-4 py-1.5 rounded-full" style="background: var(--color-kubmin-cost); color: var(--color-kubmin-text);">
+              <span class="km-mono text-xs uppercase tracking-[0.22em] px-4 py-1.5 rounded-full" style="background: var(--color-kubmin-cost); color: var(--color-kubmin-primary-950);">
                 most popular
               </span>
             </div>
@@ -39,14 +39,14 @@ import { pricing } from "@/data/kubmin";
             <h3 class="km-display text-2xl font-medium italic" style={tier.popular ? '' : 'color: var(--color-kubmin-text)'}>
               {tier.name}
             </h3>
-            <span class="km-mono text-xs uppercase tracking-[0.22em]" style={tier.popular ? 'color: var(--color-kubmin-primary-300)' : 'color: var(--color-kubmin-subtle-text)'}>
+            <span class="km-mono text-xs uppercase tracking-[0.22em]" style={tier.popular ? 'color: var(--color-kubmin-primary-200)' : 'color: var(--color-kubmin-subtle-text)'}>
               tier {String(i + 1).padStart(2, '0')}
             </span>
           </div>
 
           <div class="flex items-baseline gap-1 mb-2">
             <span class="km-mono text-5xl font-medium tabular-nums tracking-tight">{tier.price}</span>
-            <span class="text-sm" style={tier.popular ? 'color: var(--color-kubmin-primary-300)' : 'color: var(--color-kubmin-subtle-text)'}>{tier.period}</span>
+            <span class="text-sm" style={tier.popular ? 'color: var(--color-kubmin-primary-200)' : 'color: var(--color-kubmin-subtle-text)'}>{tier.period}</span>
           </div>
 
           <div class="mt-8 mb-10 km-hairline" style={tier.popular ? 'background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.18), transparent);' : ''}></div>
@@ -68,7 +68,7 @@ import { pricing } from "@/data/kubmin";
             rel="noopener noreferrer"
             class="w-full text-center px-6 py-3.5 rounded-full font-semibold text-sm transition-all"
             style={tier.popular
-              ? 'background: var(--color-kubmin-cost); color: var(--color-kubmin-text);'
+              ? 'background: var(--color-kubmin-cost); color: var(--color-kubmin-primary-950);'
               : 'background: var(--color-kubmin-text); color: var(--color-kubmin-base);'}
           >
             {tier.cta}
