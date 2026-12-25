@@ -9,13 +9,13 @@ import { hero as kubminHero } from "./kubmin";
 export const teamMembers = aboutTeamMembers;
 
 export const meta = {
-  title: "ksctl — Workload efficiency",
+  title: "ksctl — Run workloads with less waste",
 };
 
 export const hero = {
   headline: "Run workloads",
   emphasis: "with less waste.",
-  subheadline: "See how each release changes what your workloads cost, how much energy they use and what they emit.",
+  subheadline: "We build tools that make computing faster, more efficient and more sustainable.",
   primaryCta: { text: "Explore products", href: "#products" },
   secondaryCta: { text: "Our mission", href: "#mission" },
 };
