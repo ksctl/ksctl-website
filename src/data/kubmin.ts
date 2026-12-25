@@ -145,32 +145,34 @@ export const productDemo = {
   },
   // § every value is read from public/kubmin/compare-redis-casestudy.webp
   bench: {
-    pickLabel: "Pick a Redis version",
-    initial: "8.4.0",
-    versions: [
+    label: "Isometric drawing of three towers, one for each Redis version. Their heights compare the reading you pick. The exact readings are listed below.",
+    pickLabel: "Choose what to compare",
+    versions: ["8.2.1", "8.4.0", "8.6.1"],
+    choices: [
       {
-        tag: "8.2.1",
-        verdict: "Lightest on CPU. Least energy per container-hour.",
-        detail: "But its cost estimate is 31% higher than 8.4.0. Light on resources does not always mean cheap to run.",
+        name: "Cost", hint: "estimated, per hour", values: [0.0388, 0.0297, 0.0389],
+        verdict: "8.4.0 is the cheapest to run.",
+        detail: "The other two cost almost a third more. If you stopped here, you would pick it.",
       },
       {
-        tag: "8.4.0",
-        verdict: "Cheapest to run. Hungriest for energy.",
-        detail: "It used 63% more CPU than 8.2.1 and 31% more energy than 8.6.1, yet has the lowest cost estimate. A cost chart alone would call it the winner.",
+        name: "SEI", hint: "energy per container-hour", values: [0.007197, 0.010104, 0.007419],
+        verdict: "8.4.0 also uses the most energy.",
+        detail: "Cheapest does not mean most efficient. A cost chart alone would never show you this.",
       },
       {
-        tag: "8.6.1",
-        verdict: "Least energy used. Highest cost estimate.",
-        detail: "The newest of the three would cost an estimated $81 more a year than 8.4.0 for this one workload.",
+        name: "SCI", hint: "carbon per container-hour", values: [6.4843, 6.2319, 6.4055],
+        verdict: "Carbon barely moves.",
+        detail: "SEI jumped 40% on 8.4.0, yet its SCI is the lowest of the three. That is why Kubmin shows you both.",
       },
     ],
-    metrics: [
-      { name: "CPU", hint: "how busy it was", unit: "P95", values: [149, 243, 152], display: ["149m", "243m", "152m"] },
-      { name: "Memory", hint: "what it held", unit: "MiB P95", values: [15.6, 15.7, 16.0], display: ["15.6", "15.7", "16.0"] },
-      { name: "Energy", hint: "power drawn over time", unit: "kWh", values: [0.006503, 0.008454, 0.006446], display: ["0.006503", "0.008454", "0.006446"] },
-      { name: "SEI", hint: "energy per unit of work", unit: "kWh / container-hour", values: [0.007197, 0.010104, 0.007419], display: ["0.007197", "0.010104", "0.007419"] },
-      { name: "SCI", hint: "carbon per unit of work", unit: "gCO₂e / container-hour", values: [6.4843, 6.2319, 6.4055], display: ["6.4843", "6.2319", "6.4055"] },
-      { name: "Cost", hint: "runtime estimate", unit: "/ hour", values: [0.0388, 0.0297, 0.0389], display: ["$0.0388", "$0.0297", "$0.0389"] },
+    detailsLabel: "Show exact readings",
+    readings: [
+      { name: "Cost estimate, per hour", display: ["$0.0388", "$0.0297", "$0.0389"] },
+      { name: "SEI, kWh per container-hour", display: ["0.007197", "0.010104", "0.007419"] },
+      { name: "CPU, P95", display: ["149m", "243m", "152m"] },
+      { name: "SCI, gCO₂e per container-hour", display: ["6.4843", "6.2319", "6.4055"] },
+      { name: "Energy recorded, kWh", display: ["0.006503", "0.008454", "0.006446"] },
+      { name: "Memory, MiB P95", display: ["15.6", "15.7", "16.0"] },
     ],
     footnote: "14 measured hours in total: 5 h on 8.2.1, 6 h on 8.4.0, 3 h on 8.6.1. Lower is better. Costs are estimates, not invoices.",
     source: { text: "See the original in Kubmin", href: "#feature-version-comparison" },

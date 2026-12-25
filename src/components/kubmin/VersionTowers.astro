@@ -1,0 +1,203 @@
+---
+// § drawn with the isometric-technical-drawing kernel: every point is projected from world units
+import { createIso, fit } from "@/lib/isometric.js";
+import { productDemo } from "@/data/kubmin";
+
+const { bench } = productDemo;
+
+const choices = bench.choices.map((c) => {
+  const max = Math.max(...c.values);
+  const min = Math.min(...c.values);
+  const above = c.values.map((v) => Math.round((v / min - 1) * 100));
+  return {
+    ...c,
+    // towers start at zero, so a small difference looks small
+    states: c.values.map((v, i) => ({
+      ratio: v / max,
+      text: v === min ? "lowest" : `+${above[i]}%`,
+      level: v === min ? "lowest" : above[i] === Math.max(...above) ? "highest" : "middle",
+    })),
+  };
+});
+const start = choices[0];
+
+const plates = bench.versions.map((_, i) => ({ x: i * 145, y: i * -145, z: 0, w: 124, d: 124, h: 24, r: 7 }));
+const towers = plates.map((p) => ({ x: p.x + 30, y: p.y + 30, z: p.h, w: 64, d: 64, h: 200, r: 5 }));
+const frame = fit([...plates, ...towers], { width: 760, pad: 16 });
+const k = createIso(frame);
+const faces = (f: any) => ["left", "right", "edges", "top"].map((role) => ({ role, d: f[role] }));
+const HEADROOM = 52;
+
+const scene = towers.map((t, i) => {
+  const p = plates[i];
+  const shape = k.rising(t);
+  const [x, y] = k.iso(t.x, t.y, t.z + t.h);
+  return { plate: faces(k.slab(p)), title: k.onPlane("left", [p.x + 14, p.y + p.d, 6]), shape, tower: faces(shape), x, y };
+});
+---
+
+<div class="bench" id="km-bench">
+  <svg viewBox={`0 ${-HEADROOM} ${frame.width} ${frame.height + HEADROOM}`} role="img" aria-label={bench.label}>
+    <defs>{scene.map((s, i) => <clipPath id={`bench-${i}`}><path d={s.shape.silhouette} /></clipPath>)}</defs>
+    {scene.map((s, i) => (
+      <g class="version" data-level={start.states[i].level} data-drop={s.shape.drop} style={`--sink: ${((1 - start.states[i].ratio) * s.shape.drop).toFixed(2)}px`}>
+        {s.plate.map((f) => <path class={f.role} d={f.d} />)}
+        <text class="title" transform={s.title}>{bench.versions[i]}</text>
+        <g class="tower">
+          <g clip-path={`url(#bench-${i})`}><g class="lift">{s.tower.map((f) => <path class={f.role} d={f.d} />)}</g></g>
+          <path class="edges" d={s.shape.base} />
+        </g>
+        <g class="lift"><text class="value" x={s.x} y={s.y - 15}>{start.states[i].text}</text></g>
+      </g>
+    ))}
+  </svg>
+
+  <div class="side">
+    <div class="choices" role="group" aria-label={bench.pickLabel}>
+      {choices.map((c, i) => (
+        <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-choice={JSON.stringify(c)}>{c.name}<small>{c.hint}</small></button>
+      ))}
+    </div>
+    <div class="verdict">
+      <h3>{start.verdict}</h3>
+      <p>{start.detail}</p>
+    </div>
+  </div>
+
+  <details>
+    <summary>{bench.detailsLabel}</summary>
+    <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">Reading</th>{bench.versions.map((v) => <th scope="col">{v}</th>)}</tr></thead>
+        <tbody>
+          {bench.readings.map((r) => <tr><th scope="row">{r.name}</th>{r.display.map((d) => <td>{d}</td>)}</tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p>{bench.footnote} <a href={bench.source.href}>{bench.source.text}</a></p>
+  </details>
+</div>
+
+<script>
+  const bench = document.getElementById("km-bench");
+  if (bench) {
+    const buttons = [...bench.querySelectorAll<HTMLButtonElement>("[data-choice]")];
+    const choices = buttons.map((b) => JSON.parse(b.dataset.choice!));
+    const versions = [...bench.querySelectorAll<SVGGElement>(".version")];
+    const verdict = bench.querySelector<HTMLElement>(".verdict")!;
+    let touched = false;
+
+    const show = (i: number) => {
+      const c = choices[i];
+      verdict.querySelector("h3")!.textContent = c.verdict;
+      verdict.querySelector("p")!.textContent = c.detail;
+      versions.forEach((v, n) => {
+        const s = c.states[n];
+        v.dataset.level = s.level;
+        v.style.setProperty("--sink", `${(1 - s.ratio) * Number(v.dataset.drop)}px`);
+        v.querySelector(".value")!.textContent = s.text;
+      });
+      buttons.forEach((b, n) => b.setAttribute("aria-pressed", String(n === i)));
+    };
+    buttons.forEach((b, i) => b.addEventListener("click", () => {
+      touched = true;
+      verdict.setAttribute("aria-live", "polite");
+      show(i);
+    }));
+
+    // cost first, then what cost hides
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const seen = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        seen.disconnect();
+        setTimeout(() => { if (!touched) show(1); }, 4500);
+      }, { threshold: 0.6 });
+      seen.observe(bench.querySelector("svg")!);
+    }
+  }
+</script>
+
+<style>
+  .bench {
+    --mint: #8ad8c2;
+    --apricot: #ffb382;
+    --iris: #a99bd0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 0 clamp(2rem, 4vw, 4rem);
+    align-items: center;
+    padding: clamp(1.5rem, 4vw, 3.25rem);
+    border-radius: 1.75rem;
+    color: #fffaf3;
+    background: radial-gradient(44rem 28rem at 32% 42%, #40365f, transparent 72%), #1f1a2e;
+    box-shadow: 0 50px 90px -50px rgb(56 48 74 / 0.75);
+  }
+  svg {
+    --top: #40375f;
+    --left: #2f284b;
+    --right: #241e3a;
+    --edge: #8f83b5;
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  path { stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; transition: fill 0.5s ease; }
+  .top { fill: var(--top); stroke: var(--edge); }
+  .left { fill: var(--left); }
+  .right { fill: var(--right); }
+  .edges { fill: none; stroke: var(--edge); }
+  .title { fill: #fffaf3; font: 600 22px var(--font-kubmin-body); }
+  [data-level="lowest"] { --accent: var(--mint); }
+  [data-level="middle"] { --accent: var(--iris); }
+  [data-level="highest"] { --accent: var(--apricot); }
+  .tower {
+    --top: var(--accent);
+    --left: color-mix(in oklab, var(--accent), #2a2342 38%);
+    --right: color-mix(in oklab, var(--accent), #2a2342 60%);
+    --edge: #1f1a2e;
+  }
+  .lift { transform: translateY(var(--sink)); transition: transform 0.9s cubic-bezier(.3,.8,.2,1); }
+  .value { fill: var(--accent); font: 500 40px var(--font-kubmin-display); text-anchor: middle; transition: fill 0.5s ease; }
+  [data-level="middle"] .value { fill: #d9cff0; }
+
+  .choices { display: grid; }
+  .choices button { padding: 0.6rem 0 0.6rem 1.25rem; border-left: 3px solid #ffffff2e; text-align: left; font: 500 clamp(1.9rem, 3vw, 2.6rem) / 1.2 var(--font-kubmin-display); color: #a99bd0; cursor: pointer; transition: color 0.3s ease, border-color 0.3s ease; }
+  .choices small { display: block; margin-top: 0.1rem; font: 400 1rem / 1.35 var(--font-kubmin-body); color: #cfc7dc; }
+  .choices button:hover { color: #e5dfeb; }
+  .choices button[aria-pressed="true"] { color: #fffaf3; border-color: var(--mint); }
+  button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--apricot); outline-offset: 4px; }
+  .verdict { min-height: 9.5rem; margin-top: 2.25rem; }
+  .verdict h3 { font-size: 1.6rem; line-height: 1.2; font-weight: 500; }
+  .verdict p { margin-top: 0.7rem; font-size: 1.05rem; line-height: 1.6; color: #e5dfeb; }
+
+  details { grid-column: 1 / -1; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid #ffffff2e; color: #cfc7dc; }
+  summary { width: fit-content; padding: 0.35rem 0; font-weight: 600; color: #fffaf3; cursor: pointer; }
+  .scroll { margin-top: 1rem; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 0.6rem 0.75rem 0.6rem 0; text-align: right; font-weight: 400; }
+  th:first-child { text-align: left; }
+  thead th { font-weight: 600; color: #fffaf3; }
+  tbody tr { border-top: 1px solid #ffffff1f; }
+  details p { margin-top: 1rem; font-size: 0.9rem; line-height: 1.6; }
+  details a { color: #fffaf3; text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (max-width: 60rem) {
+    .bench { grid-template-columns: minmax(0, 1fr); }
+    svg { max-width: 42rem; margin: 0 auto 1.75rem; }
+    .choices { grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+    .choices button { display: flex; flex-direction: column; justify-content: flex-start; padding: 0 0 0.5rem; border-left: 0; border-bottom: 3px solid transparent; font-size: clamp(1.5rem, 6vw, 2.2rem); }
+    .choices small { font-size: 0.85rem; }
+    .verdict { min-height: 7.5rem; margin-top: 1.5rem; }
+  }
+  @media (max-width: 40rem) {
+    .bench { border-radius: 1.25rem; }
+    .title { font-size: 28px; }
+    .value { font-size: 50px; }
+    .verdict { min-height: 10rem; }
+    th, td { font-size: 0.8rem; padding-right: 0.4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lift, path, .value, .choices button { transition: none; }
+  }
+</style>
